@@ -2,6 +2,7 @@ import { PROJECTS, getProjectBySlug } from "@/data/projects";
 import { getServiceBySlug } from "@/data/services";
 import { getCategoryBySlug, slugifyTag } from "@/data/blogTaxonomy";
 import { SITE } from "@/data/site";
+import { BN_KEYWORDS, BN_PAGE } from "@/data/bangla";
 import { getPostBySlug, getPostsByTag } from "@/lib/blogMeta";
 import { stripTrailingSlash } from "@/lib/utils";
 import type { PageSeo } from "@/types/content";
@@ -16,13 +17,34 @@ export function getPageSeo(inputPath: string): PageSeo {
 
   if (path === "/") {
     return {
-      title: "Shine Akhanda | Web Developer & SEO in Mymensingh, Bangladesh",
+      title: "Shine Akhanda (শাইন আখন্দ) | Web Developer in Mymensingh, Bangladesh",
       description:
-        "Web developer, digital marketer and Linux admin in Mymensingh, Bangladesh. I build fast business websites, run SEO and ads, and keep the servers running.",
+        "Web developer, digital marketer and Linux admin in Mymensingh, Bangladesh. 63+ client projects for 21 companies, open-source BreeferCP, SEO, ads and servers.",
       path,
       type: "website",
+      keywords: [
+        "Shine Akhanda",
+        "web developer Mymensingh",
+        "web developer Bangladesh",
+        "BreeferCP",
+        "Breefer page builder",
+        ...BN_KEYWORDS.slice(0, 4),
+      ],
       image: SITE.defaultImage,
       imageAlt: SITE.defaultImageAlt,
+    };
+  }
+
+  if (path === "/bn") {
+    return {
+      title: BN_PAGE.title,
+      description: BN_PAGE.description,
+      path,
+      type: "profile",
+      image: SITE.defaultImage,
+      imageAlt: "শাইন আখন্দ — ময়মনসিংহ ও বাংলাদেশের ওয়েব ডেভেলপার",
+      lang: "bn-BD",
+      keywords: BN_KEYWORDS,
     };
   }
 
@@ -42,7 +64,7 @@ export function getPageSeo(inputPath: string): PageSeo {
     return {
       title: "Website Projects & Case Studies | Shine Akhanda, Bangladesh",
       description:
-        "Live client websites by Shine Akhanda for an architecture studio, a Mymensingh hospital, an online madrasa and an international manufacturer, with case studies.",
+        "63+ client projects for 21 companies: live websites for an architecture studio, a Mymensingh hospital, an online madrasa and a manufacturer, plus open-source BreeferCP.",
       path,
       image: PROJECTS[0]?.image.src,
       imageAlt: PROJECTS[0]?.image.alt,
@@ -183,6 +205,17 @@ export function notFoundSeo(path: string): PageSeo {
   };
 }
 
+/*
+  The home page and /bn are translations of each other, so they point at
+  each other. Every other page is English-only and only declares itself.
+*/
 export function getSeoAlternates(path: string): Array<{ hreflang: string; href: string }> {
-  return [{ hreflang: "en-BD", href: `${SITE.url}${path === "/" ? "/" : path}` }];
+  if (path === "/" || path === "/bn") {
+    return [
+      { hreflang: "en-BD", href: `${SITE.url}/` },
+      { hreflang: "bn-BD", href: `${SITE.url}/bn` },
+      { hreflang: "x-default", href: `${SITE.url}/` },
+    ];
+  }
+  return [{ hreflang: "en-BD", href: `${SITE.url}${path}` }];
 }

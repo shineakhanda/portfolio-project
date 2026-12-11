@@ -9,8 +9,10 @@
 }
 
 @theme {
-  --font-sans: "Manrope Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Bricolage Grotesque", "Manrope Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Manrope Variable", "Noto Sans Bengali Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", "Manrope Variable", "Noto Sans Bengali Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-bangla: "Noto Sans Bengali Variable", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
 
   /* Base: a clean, near-white page, not cream. */
@@ -68,6 +70,8 @@
 
   #root {
     min-height: 100vh;
+    /* Decorative blobs may bleed past the edge; never let them cause sideways scroll. */
+    overflow-x: clip;
   }
 
   ::selection {
@@ -646,6 +650,228 @@
   animation: mobile-menu-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ───────────── Motion: scroll reveals, progress, smooth scroll ───────────── */
+
+/* Lenis smooth scrolling (desktop pointers only). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.has-smooth-scroll {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Reading progress along the top edge. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  background: linear-gradient(90deg, var(--color-sky-strong), var(--color-butter-strong), var(--color-apricot-strong));
+  will-change: transform;
+}
+
+/*
+  Reveal on scroll. The hidden start state only exists once JavaScript has
+  marked <html> as .motion-ready, so prerendered HTML and no-JS visitors see
+  everything immediately.
+*/
+.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 900ms var(--ease-out-soft),
+    transform 1000ms var(--ease-out-soft);
+  transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+}
+
+.motion-ready [data-reveal="left"] {
+  transform: translate3d(-36px, 0, 0);
+}
+
+.motion-ready [data-reveal="right"] {
+  transform: translate3d(36px, 0, 0);
+}
+
+.motion-ready [data-reveal="scale"] {
+  transform: scale(0.96);
+}
+
+.motion-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.motion-ready [data-reveal].no-transition {
+  transition: none;
+}
+
+/* Children of a [data-stagger] list rise one after another. */
+.motion-ready [data-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 760ms var(--ease-out-soft),
+    transform 860ms var(--ease-out-soft);
+}
+
+.motion-ready [data-stagger].is-revealed > * {
+  opacity: 1;
+  transform: none;
+}
+
+.motion-ready [data-stagger].no-transition > * {
+  transition: none;
+}
+
+[data-stagger] > :nth-child(2) { transition-delay: 70ms; }
+[data-stagger] > :nth-child(3) { transition-delay: 140ms; }
+[data-stagger] > :nth-child(4) { transition-delay: 210ms; }
+[data-stagger] > :nth-child(5) { transition-delay: 280ms; }
+[data-stagger] > :nth-child(6) { transition-delay: 350ms; }
+[data-stagger] > :nth-child(7) { transition-delay: 420ms; }
+[data-stagger] > :nth-child(8) { transition-delay: 490ms; }
+[data-stagger] > :nth-child(n + 9) { transition-delay: 560ms; }
+
+/* Cards lift gently under the pointer. */
+.lift-card {
+  transition:
+    transform 500ms var(--ease-out-soft),
+    box-shadow 500ms var(--ease-out-soft),
+    opacity 900ms var(--ease-out-soft);
+}
+
+@media (hover: hover) {
+  .lift-card:hover {
+    transform: translate3d(0, -6px, 0);
+    box-shadow: 0 26px 50px -24px rgba(38, 35, 31, 0.35);
+  }
+
+  .motion-ready .lift-card.is-revealed:hover {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+/* Subtle parallax driven by --scroll-y (set from a rAF scroll listener). */
+.parallax-slow {
+  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.06px), 0);
+  will-change: transform;
+}
+
+/* Hero headline: each line slides up from a mask on first paint. CSS only,
+   so it runs before hydration and stays visible if animations never run. */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero-line > span {
+  display: block;
+  animation: hero-rise 1100ms var(--ease-out-soft) backwards;
+}
+
+.hero-line:nth-child(2) > span { animation-delay: 90ms; }
+.hero-line:nth-child(3) > span { animation-delay: 180ms; }
+
+@keyframes hero-rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Endless ticker of what I do, in both languages. */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  flex: none;
+  gap: 2.5rem;
+  padding-right: 2.5rem;
+  animation: marquee 38s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* Floating accent blobs behind sections. */
+.float-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(42px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: blob-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes blob-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(30px, -24px, 0) scale(1.12);
+  }
+}
+
+/*
+  Bangla typography. Scoped to elements inside <body> that carry lang="bn",
+  so the header and footer keep the Latin type even on the Bangla page.
+  Bengali script needs more line height and no negative tracking.
+*/
+body [lang="bn"] {
+  font-family: var(--font-bangla);
+}
+
+body [lang="bn"] .display,
+body [lang="bn"].display,
+body [lang="bn"] .font-display {
+  font-family: var(--font-bangla);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+body [lang="bn"] p,
+body [lang="bn"] li,
+body [lang="bn"] dd {
+  line-height: 1.85;
+}
+
+body [lang="bn"] [lang="en"] {
+  font-family: var(--font-sans);
+}
+
+body [lang="bn"] [lang="en"].font-display {
+  font-family: var(--font-display);
+}
+
 @media print {
   .home-page > section:nth-of-type(n + 2) {
     content-visibility: visible;
@@ -670,6 +896,24 @@
     transition: none;
   }
 
+  .motion-ready [data-reveal],
+  .motion-ready [data-stagger] > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .scroll-progress,
+  .float-blob {
+    display: none;
+  }
+
+  .parallax-slow {
+    transform: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
 }
 
 @layer components {

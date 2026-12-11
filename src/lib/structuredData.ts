@@ -5,6 +5,8 @@ import { SITE, SOCIAL_LINKS } from "@/data/site";
 import { getAllSkills, SKILL_CATEGORIES, SKILL_LAYERS } from "@/data/skills";
 import { getAllPosts, getPostBySlug, getPostsByCategory, getPostsByTag } from "@/lib/blogMeta";
 import { absoluteUrl } from "@/lib/utils";
+import { OPEN_SOURCE_PROJECTS } from "@/data/openSource";
+import { BN_FAQS, BN_PAGE } from "@/data/bangla";
 
 type JsonLd = Record<string, unknown>;
 
@@ -25,6 +27,7 @@ const person: JsonLd = {
   "@type": "Person",
   "@id": PERSON_ID,
   name: SITE.name,
+  alternateName: [SITE.nameBn, "Shine"],
   url: SITE.url,
   image: absoluteUrl(SITE.portrait.fallback, SITE.url),
   jobTitle: ["Web Developer", "Digital Marketing Expert", "Founder & CEO"],
@@ -62,6 +65,9 @@ const person: JsonLd = {
     "Search engine optimization",
     "Linux server administration",
     "Bare-metal infrastructure",
+    "Web hosting control panels",
+    "WordPress and WooCommerce page builders",
+    "Open-source software",
     ...skillNames,
   ],
   sameAs: personalProfiles,
@@ -120,6 +126,19 @@ const blog: JsonLd = {
   inLanguage: "en-BD",
 };
 
+const openSourceWorks: JsonLd[] = OPEN_SOURCE_PROJECTS.map((project) => ({
+  "@type": "SoftwareSourceCode",
+  "@id": `${SITE.url}/projects#${project.slug}`,
+  name: project.name,
+  alternateName: project.nameBn,
+  description: project.summary,
+  codeRepository: project.repoUrl,
+  programmingLanguage: project.stack,
+  license: project.license ? `https://spdx.org/licenses/${project.license}.html` : undefined,
+  author: { "@id": PERSON_ID },
+  creator: { "@id": PERSON_ID },
+}));
+
 function pageId(path: string): string {
   return `${SITE.url}${path === "/" ? "/" : path}#webpage`;
 }
@@ -164,6 +183,7 @@ function breadcrumbItems(path: string): Array<{ name: string; url: string }> {
       "/skills": "Skills",
       "/infrastructure": "Infrastructure",
       "/contact": "Contact",
+      "/bn": "বাংলা",
       "/privacy": "Privacy",
     };
     const name = names[path];
@@ -219,7 +239,33 @@ export function getStructuredData(path: string): JsonLd {
       mainEntity: { "@id": PERSON_ID },
       about: { "@id": PERSON_ID },
       inLanguage: "en-BD",
-    });
+      hasPart: openSourceWorks.map((work) => ({ "@id": work["@id"] })),
+    }, ...openSourceWorks);
+  } else if (path === "/bn") {
+    graph.push(
+      {
+        "@type": "ProfilePage",
+        "@id": pageId(path),
+        url: `${SITE.url}/bn`,
+        name: BN_PAGE.title,
+        description: BN_PAGE.description,
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: { "@id": PERSON_ID },
+        about: { "@id": PERSON_ID },
+        inLanguage: "bn-BD",
+        breadcrumb: { "@id": `${SITE.url}${path}#breadcrumb` },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE.url}/bn#faq`,
+        inLanguage: "bn-BD",
+        mainEntity: BN_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    );
   } else if (path === "/about") {
     graph.push(
       makeWebPage(
@@ -249,6 +295,7 @@ export function getStructuredData(path: string): JsonLd {
           name: project.title,
         })),
       },
+      ...openSourceWorks,
     );
   } else if (path.startsWith("/projects/")) {
     const project = getProjectBySlug(path.split("/")[2] ?? "");

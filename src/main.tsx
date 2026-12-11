@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import "@fontsource-variable/newsreader/wght.css";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/manrope/wght.css";
+import "@fontsource-variable/noto-sans-bengali/wght.css";
 import "@/styles/globals.css";
 import { App } from "@/App";
 import { preloadPageForPath } from "@/lib/pageRegistry";

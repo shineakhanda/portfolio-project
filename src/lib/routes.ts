@@ -15,6 +15,7 @@ export function getRouteManifest(): RouteManifestItem[] {
 
   const core: RouteManifestItem[] = [
     { path: "/", priority: 1, changefreq: "monthly", lastmod, sitemap: true },
+    { path: "/bn", priority: 0.9, changefreq: "monthly", lastmod, sitemap: true },
     { path: "/about", priority: 0.9, changefreq: "monthly", lastmod, sitemap: true },
     { path: "/projects", priority: 0.9, changefreq: "monthly", lastmod, sitemap: true },
     { path: "/services", priority: 0.9, changefreq: "monthly", lastmod, sitemap: true },

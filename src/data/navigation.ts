@@ -20,8 +20,10 @@ export const FOOTER_NAV: Array<{ title: string; items: NavItem[] }> = [
       { label: "Home", href: "/" },
       { label: "About", href: "/about" },
       { label: "Selected work", href: "/projects" },
+      { label: "Open source", href: "/projects#open-source" },
       { label: "Journal", href: "/blog" },
       { label: "Contact", href: "/contact" },
+      { label: "বাংলা", href: "/bn" },
     ],
   },
   {

@@ -29,8 +29,9 @@ export function ProjectTile({ project, size = "narrow", priority = false, classN
 
   return (
     <article
+      data-reveal
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink",
+        "lift-card group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink",
         projectTone(project.slug),
         wide && "lg:min-h-[30rem] lg:flex-row",
         className,

@@ -13,7 +13,9 @@ import type { RouteManifestItem } from "@/types/content";
 
 let preloadPromise: Promise<void[]> | null = null;
 
-export async function render(url: string): Promise<{ html: string; head: string; status: number }> {
+export async function render(
+  url: string,
+): Promise<{ html: string; head: string; status: number; lang: string }> {
   preloadPromise ??= preloadAllPages();
   await preloadPromise;
 
@@ -28,6 +30,7 @@ export async function render(url: string): Promise<{ html: string; head: string;
     html,
     head: renderManagedHeadHtml(seo),
     status: url === "/404" ? 404 : 200,
+    lang: seo.lang === "bn-BD" ? "bn" : "en",
   };
 }
 

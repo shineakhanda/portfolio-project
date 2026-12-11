@@ -39,8 +39,8 @@ function resolveOutputPath(routePath) {
   return path.join(distDir, routePath.replace(/^\//, ""), "index.html");
 }
 
-function injectPage(template, html, head, fontPreloads) {
-  let output = template;
+function injectPage(template, html, head, fontPreloads, lang = "en") {
+  let output = template.replace('<html lang="en">', `<html lang="${lang}">`);
 
   if (output.includes("<!--seo-head-->")) {
     output = output.replace("<!--seo-head-->", `${fontPreloads}\n    ${head}`);
@@ -174,19 +174,22 @@ Canonical website: ${base}
 Location: Mymensingh, Bangladesh
 Telephone: +8801302776234
 Email: me@shineakhanda.dev
-Primary language: English; Bengali-language client work is also relevant.
+Languages: English and Bangla (Bengali). Bangla overview page: ${base}/bn
 Contact backend: Hono running on Cloudflare (Workers static assets or Pages Functions) at /api/contact.
 
 ## Professional identity
 - Web developer and digital marketing professional.
 - Founder and CEO of Cave Technologies, a business-building agency focused on websites, digital marketing, online advertising, and digital growth.
-- 25+ client projects delivered.
-- Experience helping 7+ companies improve sales through budget-conscious marketing.
+- 63+ client projects delivered for 21 companies.
+- Experience helping those companies grow through websites and budget-conscious marketing.
+- Builds open-source software: BreeferCP (a free cPanel & WHM alternative, https://github.com/BreeferCp/cpanel), the Breefer page builder for WordPress & WooCommerce (https://github.com/shineakhanda/breefer-page-builder) and the Breefer admin panel theme, plus smaller tools, fixes and Bangla translations.
+- Name in Bangla: শাইন আখন্দ.
 - Hands-on interest and experience in Linux administration, bare-metal infrastructure, troubleshooting, and recovery.
 - Personal philosophy: "Web development is my profession; system administration is my passion."
 
 ## Core pages
 - [Home](${base}/)
+- [বাংলা — Bangla overview](${base}/bn)
 - [About](${base}/about)
 - [Selected projects](${base}/projects)
 - [Services](${base}/services)
@@ -194,6 +197,14 @@ Contact backend: Hono running on Cloudflare (Workers static assets or Pages Func
 - [Journal](${base}/blog)
 - [Linux and infrastructure](${base}/infrastructure)
 - [Contact](${base}/contact)
+
+## Open-source projects
+- BreeferCP — free, open-source web hosting control panel built as two panels like cPanel & WHM. Go backend, React/TypeScript frontend. AGPL-3.0. https://github.com/BreeferCp/cpanel
+- Breefer Page Builder — performance-first visual page builder for WordPress & WooCommerce with a free-form canvas, theme builder and static HTML output. GPL-3.0. https://github.com/shineakhanda/breefer-page-builder
+- Breefer Admin Theme — white-label WordPress admin panel theme with a custom dashboard.
+
+## বাংলায় সংক্ষেপে (Summary in Bangla)
+শাইন আখন্দ ময়মনসিংহ, বাংলাদেশের একজন ওয়েব ডেভেলপার, ডিজিটাল মার্কেটিং বিশেষজ্ঞ এবং কেভ টেকনোলজিসের প্রতিষ্ঠাতা ও সিইও। তিনি ২১টি প্রতিষ্ঠানের জন্য ৬৩টির বেশি প্রজেক্টে কাজ করেছেন। ওয়েবসাইট ডেভেলপমেন্ট, এসইও, ডিজিটাল মার্কেটিং ও লিনাক্স সার্ভার নিয়ে কাজ করেন। বিস্তারিত: ${base}/bn
 
 ## Selected projects
 ${projects.map((project) => `- [${project.title}](${base}/projects/${project.slug}) — ${project.summary} Live site: ${project.externalUrl}`).join("\n")}
@@ -259,8 +270,8 @@ async function main() {
   const generated = [];
 
   for (const routePath of manifest.paths) {
-    const { html, head } = await render(routePath);
-    const output = injectPage(template, html, head, fontPreloads);
+    const { html, head, lang } = await render(routePath);
+    const output = injectPage(template, html, head, fontPreloads, lang);
     const outputPath = resolveOutputPath(routePath);
     await mkdir(path.dirname(outputPath), { recursive: true });
     await writeFile(outputPath, output, "utf8");

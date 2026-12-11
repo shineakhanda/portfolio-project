@@ -4,6 +4,7 @@ const configuredUrl = import.meta.env.VITE_SITE_URL as string | undefined;
 
 export const SITE = {
   name: "Shine Akhanda",
+  nameBn: "শাইন আখন্দ",
   shortName: "Shine Akhanda",
   url: (configuredUrl || "https://shineakhanda.dev").replace(/\/$/, ""),
   title: "Web Developer & Digital Marketing Expert",
@@ -41,7 +42,7 @@ export const SITE = {
   defaultImageAlt: "Shine Akhanda — web developer and digital marketing expert in Bangladesh",
   currentYear: 2026,
   /** Last significant update to the site pages; used as sitemap lastmod. */
-  contentUpdated: "2026-11-05",
+  contentUpdated: "2026-12-11",
   languages: ["English", "Bangla"],
 } as const;
 
@@ -85,19 +86,19 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 export const ACHIEVEMENTS: Achievement[] = [
   {
-    value: "25+",
+    value: "63+",
     label: "Client projects shipped",
     detail: "Websites and digital work for clinics, studios, schools, shops and manufacturers.",
   },
   {
-    value: "7+",
-    label: "Businesses helped sell more",
-    detail: "Marketing planned around real budgets and measured in enquiries, not likes.",
+    value: "21",
+    label: "Companies helped grow",
+    detail: "Websites and marketing planned around real budgets and measured in enquiries, not likes.",
   },
   {
-    value: "4",
-    label: "Live sites you can visit",
-    detail: "Architecture, healthcare, education and manufacturing, all online today.",
+    value: "3",
+    label: "Open-source products",
+    detail: "BreeferCP, the Breefer page builder and admin theme, plus smaller tools and translations.",
   },
   {
     value: "1",

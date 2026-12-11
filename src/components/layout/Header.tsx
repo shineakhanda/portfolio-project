@@ -150,6 +150,15 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <Link
+              to={location.pathname === "/bn" ? "/" : "/bn"}
+              lang={location.pathname === "/bn" ? "en" : "bn"}
+              hrefLang={location.pathname === "/bn" ? "en" : "bn"}
+              className="rounded-full border border-line px-3 py-2 text-[0.85rem] font-semibold text-ink transition-colors hover:border-ink hover:bg-butter"
+              aria-label={location.pathname === "/bn" ? "Read this site in English" : "বাংলায় পড়ুন"}
+            >
+              {location.pathname === "/bn" ? "EN" : "বাংলা"}
+            </Link>
             <a
               href={SITE.phone.href}
               className="hidden items-center gap-2 text-[0.85rem] font-semibold text-muted transition-colors hover:text-ink xl:flex"

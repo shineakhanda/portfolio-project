@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { ScrollEffects } from "@/components/motion/ScrollEffects";
 
 type RouteBoundaryProps = {
   children: ReactNode;
@@ -71,6 +72,7 @@ export function Layout() {
         Skip to content
       </a>
       <ScrollToTop />
+      <ScrollEffects />
       <Header />
       <main id="main-content" tabIndex={-1}>
         <RouteErrorBoundary>

@@ -15,6 +15,7 @@ import {
 } from "@/data/bangla";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { ScrollText } from "@/components/motion/ScrollText";
 
 const toBn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
@@ -36,7 +37,7 @@ export function Bangla() {
 
       {/* Opening */}
       <header className="container-editorial grid gap-12 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-8">
+        <div data-scroll-fade className="lg:col-span-8">
           <p className="flex items-center gap-2 text-sm font-semibold text-muted">
             <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
             {BN_PAGE.eyebrow}
@@ -62,7 +63,7 @@ export function Bangla() {
         </div>
 
         <figure className="lg:col-span-4">
-          <div className="relative mx-auto w-56 md:w-64 lg:ml-auto lg:mr-0">
+          <div data-parallax="0.14" className="img-wipe relative mx-auto w-56 rounded-full md:w-64 lg:ml-auto lg:mr-0">
             <img
               src={SITE.portrait.src}
               alt="শাইন আখন্দ, ময়মনসিংহের ওয়েব ডেভেলপার"
@@ -78,6 +79,25 @@ export function Bangla() {
           </div>
         </figure>
       </header>
+
+      {/* Words that slide sideways as the page scrolls */}
+      <section className="overflow-hidden pb-6 md:pb-10" aria-hidden="true">
+        <ScrollText
+          direction={1}
+          items={[
+            { text: "ওয়েবসাইট বানাই", lang: "bn" },
+            { text: "গুগলে খুঁজে পাওয়া", lang: "bn", muted: true },
+          ]}
+        />
+        <ScrollText
+          direction={-1}
+          speed={1.15}
+          items={[
+            { text: "সার্ভার চালু রাখি", lang: "bn" },
+            { text: "ওপেন-সোর্স", lang: "bn", muted: true },
+          ]}
+        />
+      </section>
 
       {/* Numbers */}
       <section className="border-y border-ink bg-paper-light" aria-label="কাজের হিসাব">
@@ -254,7 +274,7 @@ export function Bangla() {
       {/* Contact */}
       <section className="container-editorial pb-16 md:pb-24">
         <div
-          data-reveal
+          data-scroll-scale
           className="grid gap-8 rounded-[var(--radius-card)] border-[1.5px] border-ink bg-apricot p-7 md:grid-cols-12 md:items-center md:p-12"
         >
           <div className="md:col-span-7">

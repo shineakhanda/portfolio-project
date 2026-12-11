@@ -25,7 +25,7 @@ export function SectionHeading({
   id,
 }: SectionHeadingProps) {
   return (
-    <div data-reveal className={cn("grid gap-6 md:grid-cols-12 md:items-end", className)}>
+    <div data-reveal="heading" className={cn("grid gap-6 md:grid-cols-12 md:items-end", className)}>
       <div className="md:col-span-8">
         <h2
           id={id}

@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { ProjectTile } from "@/components/projects/ProjectTile";
 import { BlogCard } from "@/components/ui/BlogCard";
+import { ScrollText } from "@/components/motion/ScrollText";
 import { OpenSourceSection } from "@/components/projects/OpenSourceSection";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -45,18 +46,6 @@ const heroLayers = [
 
 const layerColor = ["bg-sky", "bg-butter", "bg-apricot"] as const;
 
-/* Ticker under the hero: what I do, in English and Bangla. */
-const tickerItems = [
-  { text: "Website development", lang: "en" },
-  { text: "ব্যবসার ওয়েবসাইট", lang: "bn" },
-  { text: "React & Next.js", lang: "en" },
-  { text: "গুগলে খুঁজে পাওয়ার এসইও", lang: "bn" },
-  { text: "Linux servers", lang: "en" },
-  { text: "অনলাইন শপ", lang: "bn" },
-  { text: "Open-source hosting panel", lang: "en" },
-  { text: "ওয়ার্ডপ্রেস সাইট", lang: "bn" },
-] as const;
-
 const afterLaunch = [
   {
     title: "Server setup",
@@ -84,7 +73,7 @@ export function Home() {
     <div className="home-page">
       {/* Hero */}
       <section className="container-editorial relative grid gap-12 pb-12 pt-10 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
-        <div className="relative lg:col-span-7">
+        <div data-scroll-fade className="relative lg:col-span-7">
           <h1>
             <span className="flex items-center gap-2 text-sm font-semibold text-muted">
               <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
@@ -146,9 +135,9 @@ export function Home() {
         </div>
 
         <div className="relative lg:col-span-5">
-          <figure className="parallax-slow">
+          <figure data-parallax="0.14">
             <div className="flex items-end gap-4">
-              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-[1.5px] border-ink bg-butter md:h-32 md:w-32">
+              <div className="img-wipe relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-[1.5px] border-ink bg-butter md:h-32 md:w-32">
                 <img
                   src={SITE.portrait.src}
                   alt={SITE.portrait.alt}
@@ -182,25 +171,24 @@ export function Home() {
         </div>
       </section>
 
-      {/* Ticker */}
-      <div className="border-y border-line bg-paper-light py-5" aria-hidden="true">
-        <div className="marquee">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="marquee-track">
-              {tickerItems.map((item) => (
-                <li
-                  key={`${copy}-${item.text}`}
-                  lang={item.lang}
-                  className="flex items-center gap-10 whitespace-nowrap font-display text-[1.35rem] font-bold tracking-[-0.01em] md:text-[1.6rem]"
-                >
-                  {item.text}
-                  <span className="swatch bg-butter-strong" />
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
+      {/* Words that slide sideways as the page scrolls */}
+      <section className="overflow-hidden border-y border-line bg-paper-light py-6 md:py-10" aria-hidden="true">
+        <ScrollText
+          direction={1}
+          items={[
+            { text: "Websites that bring in customers", lang: "en" },
+            { text: "ওয়েবসাইট বানাই", lang: "bn", muted: true },
+          ]}
+        />
+        <ScrollText
+          direction={-1}
+          speed={1.15}
+          items={[
+            { text: "Servers that stay up", lang: "en" },
+            { text: "সার্ভার চালু রাখি", lang: "bn", muted: true },
+          ]}
+        />
+      </section>
 
       {/* Selected work */}
       <section id="selected-work" className="container-editorial scroll-mt-24 pb-20 pt-16 md:pb-28 md:pt-24">
@@ -327,7 +315,7 @@ export function Home() {
 
       {/* After launch */}
       <section className="container-editorial pb-20 md:pb-28">
-        <div data-reveal="scale" className="grid overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink lg:grid-cols-12">
+        <div data-scroll-scale className="grid overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink lg:grid-cols-12">
           <div className="bg-butter p-7 md:p-10 lg:col-span-5">
             <h2 className="display text-[clamp(2.2rem,4vw,3.4rem)]">Launch day is only the start</h2>
             <p className="mt-5 max-w-md text-base leading-7 text-ink-soft">
@@ -389,7 +377,7 @@ export function Home() {
       {/* Bangla introduction */}
       <section lang="bn" className="container-editorial pb-20 md:pb-28" aria-labelledby="bangla-intro">
         <div
-          data-reveal
+          data-scroll-scale
           className="relative overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink bg-butter p-7 md:p-12"
         >
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end">

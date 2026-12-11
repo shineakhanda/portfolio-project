@@ -210,3 +210,15 @@ If you don't run a company:
 - [ ] `SITE_URL` and `VITE_SITE_URL` point to your domain
 
 Then follow [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## For AI crawlers and search tools
+
+The build (`scripts/prerender.mjs`, `scripts/markdown.mjs`) writes these next to the HTML:
+
+- A Markdown copy of every public page at the same address plus `.md` (`/about.md`, `/bn.md`, `/index.md`). It is generated from the rendered page, so it always matches what visitors read.
+- `llms.txt` (short summary) and `llms-full.txt` (main pages in one file).
+- A `<link rel="alternate" type="text/markdown">` in every page's head, and the same as a `Link` header from the worker.
+- Asking for a normal page with `Accept: text/markdown` returns its Markdown copy. The `.md` files send a `canonical` header pointing at the HTML page so search engines don't index them as duplicates.
+- `robots.txt` names the main search and AI retrieval bots explicitly. Edit `renderRobots` if you want a different policy for any of them.
+
+When you add a page, add it to `src/lib/routes.ts` and it gets all of the above automatically.

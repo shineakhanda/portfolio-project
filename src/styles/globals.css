@@ -9,9 +9,10 @@
 }
 
 @theme {
-  --font-sans: "Manrope Variable", "Noto Sans Bengali Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Bricolage Grotesque", "Manrope Variable", "Noto Sans Bengali Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-bangla: "Noto Sans Bengali Variable", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif;
+  --font-sans: "Manrope Variable", "Hind Siliguri", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", "Manrope Variable", "Hind Siliguri", "Helvetica Neue", Arial, sans-serif;
+  --font-bangla: "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif;
+  --font-bangla-display: "Anek Bangla Variable", "Hind Siliguri", sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
 
@@ -821,25 +822,6 @@ html.has-smooth-scroll {
   }
 }
 
-/* Floating accent blobs behind sections. */
-.float-blob {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(42px);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: blob-drift 18s ease-in-out infinite alternate;
-}
-
-@keyframes blob-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(30px, -24px, 0) scale(1.12);
-  }
-}
-
 /*
   Bangla typography. Scoped to elements inside <body> that carry lang="bn",
   so the header and footer keep the Latin type even on the Bangla page.
@@ -852,10 +834,10 @@ body [lang="bn"] {
 body [lang="bn"] .display,
 body [lang="bn"].display,
 body [lang="bn"] .font-display {
-  font-family: var(--font-bangla);
-  font-weight: 700;
+  font-family: var(--font-bangla-display);
+  font-weight: 650;
   letter-spacing: 0;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 body [lang="bn"] p,
@@ -902,8 +884,7 @@ body [lang="bn"] [lang="en"].font-display {
     transform: none !important;
   }
 
-  .scroll-progress,
-  .float-blob {
+  .scroll-progress {
     display: none;
   }
 

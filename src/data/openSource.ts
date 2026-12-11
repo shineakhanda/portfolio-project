@@ -27,7 +27,7 @@ export const OPEN_SOURCE_PROJECTS: OpenSourceProject[] = [
     summary:
       "A free, open-source alternative to cPanel & WHM: one panel for server admins and resellers, one for hosting customers.",
     summaryBn:
-      "cPanel ও WHM-এর একটি ফ্রি, ওপেন-সোর্স বিকল্প। সার্ভার অ্যাডমিন ও রিসেলারদের জন্য একটি প্যানেল, হোস্টিং গ্রাহকদের জন্য আরেকটি।",
+      "cPanel আর WHM-এর বিনা পয়সার, ওপেন-সোর্স বিকল্প। একটা প্যানেল সার্ভার অ্যাডমিন ও রিসেলারের জন্য, আরেকটা হোস্টিং গ্রাহকের জন্য।",
     features: [
       "Each account is a real Linux user with its own PHP pool, cgroups v2 slice and disk quota",
       "File manager, email, DNS, MariaDB, backups, Git and a WordPress toolkit with staging",
@@ -48,7 +48,7 @@ export const OPEN_SOURCE_PROJECTS: OpenSourceProject[] = [
     summary:
       "A performance-first visual builder with a free-form canvas, a full theme builder and WooCommerce store pages, shipping plain static HTML.",
     summaryBn:
-      "WordPress ও WooCommerce-এর জন্য দ্রুতগতির ভিজ্যুয়াল পেজ বিল্ডার। ফ্রি-ফর্ম ক্যানভাস, পুরো থিম বিল্ডার, আর ফ্রন্টএন্ডে কোনো ভারী ফ্রেমওয়ার্ক ছাড়াই সাধারণ HTML।",
+      "WordPress আর WooCommerce-এর জন্য হালকা ভিজ্যুয়াল পেজ বিল্ডার। ক্যানভাসে যেখানে খুশি টেনে বসানো যায়, পুরো থিমও সাজানো যায়, আর সাইটে যায় সাধারণ HTML, ভারী কিছু নয়।",
     features: [
       "Free-form canvas: drag, resize, rotate, overlap and snap like an image editor",
       "Theme builder for header, footer, posts, archives, search and 404",
@@ -68,7 +68,7 @@ export const OPEN_SOURCE_PROJECTS: OpenSourceProject[] = [
     summary:
       "A clean, white-label skin for the WordPress dashboard with a custom home screen, so client sites feel like their own product.",
     summaryBn:
-      "WordPress ড্যাশবোর্ডের জন্য পরিচ্ছন্ন, হোয়াইট-লেবেল অ্যাডমিন থিম, যাতে ক্লায়েন্টের সাইট তাদের নিজস্ব প্রোডাক্টের মতো লাগে।",
+      "WordPress ড্যাশবোর্ডের জন্য পরিষ্কার একটা অ্যাডমিন থিম। নিজের ব্র্যান্ডের নাম-লোগো বসানো যায়, তাই ক্লায়েন্টের কাছে সাইটটা তাদের নিজেদের প্রোডাক্ট মনে হয়।",
     features: [
       "Minimal, focused admin interface",
       "White-label branding for agencies and clients",
@@ -85,5 +85,5 @@ export const OPEN_SOURCE_EXTRAS = {
   body: "Alongside the Breefer projects I've put out a handful of smaller open-source tools and themes, sent fixes upstream, and translated interfaces into Bangla so more people here can use them in their own language.",
   titleBn: "ছোট টুল, ফিক্স ও অনুবাদ",
   bodyBn:
-    "ব্রিফার প্রজেক্টগুলোর পাশাপাশি আরও কিছু ছোট ওপেন-সোর্স টুল ও থিম বানিয়েছি, অন্যদের প্রজেক্টে ফিক্স পাঠিয়েছি, আর বিভিন্ন সফটওয়্যারের ইন্টারফেস বাংলায় অনুবাদ করেছি, যাতে এ দেশের মানুষ নিজের ভাষায় ব্যবহার করতে পারে।",
+    "ব্রিফারের বাইরেও ছোটখাটো কিছু ওপেন-সোর্স টুল ও থিম বানিয়েছি। অন্যদের প্রজেক্টে ফিক্স পাঠিয়েছি, আর কিছু সফটওয়্যার বাংলায় অনুবাদ করেছি, যাতে আমাদের দেশের মানুষ নিজের ভাষায় ব্যবহার করতে পারে।",
 } as const;

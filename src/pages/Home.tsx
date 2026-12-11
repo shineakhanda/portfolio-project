@@ -48,13 +48,13 @@ const layerColor = ["bg-sky", "bg-butter", "bg-apricot"] as const;
 /* Ticker under the hero: what I do, in English and Bangla. */
 const tickerItems = [
   { text: "Website development", lang: "en" },
-  { text: "ওয়েবসাইট ডেভেলপমেন্ট", lang: "bn" },
+  { text: "ব্যবসার ওয়েবসাইট", lang: "bn" },
   { text: "React & Next.js", lang: "en" },
-  { text: "এসইও ও ডিজিটাল মার্কেটিং", lang: "bn" },
+  { text: "গুগলে খুঁজে পাওয়ার এসইও", lang: "bn" },
   { text: "Linux servers", lang: "en" },
-  { text: "ই-কমার্স ওয়েবসাইট", lang: "bn" },
+  { text: "অনলাইন শপ", lang: "bn" },
   { text: "Open-source hosting panel", lang: "en" },
-  { text: "ওয়ার্ডপ্রেস ও উকমার্স", lang: "bn" },
+  { text: "ওয়ার্ডপ্রেস সাইট", lang: "bn" },
 ] as const;
 
 const afterLaunch = [
@@ -84,11 +84,6 @@ export function Home() {
     <div className="home-page">
       {/* Hero */}
       <section className="container-editorial relative grid gap-12 pb-12 pt-10 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
-        <span aria-hidden="true" className="float-blob -left-24 top-10 h-64 w-64 bg-sky" />
-        <span
-          aria-hidden="true"
-          className="float-blob right-0 top-1/3 h-72 w-72 bg-butter [animation-delay:-6s]"
-        />
         <div className="relative lg:col-span-7">
           <h1>
             <span className="flex items-center gap-2 text-sm font-semibold text-muted">
@@ -105,7 +100,7 @@ export function Home() {
             </span>
           </h1>
           <p lang="bn" className="mt-4 text-base font-semibold text-ink-soft">
-            {SITE.nameBn} — ময়মনসিংহ, বাংলাদেশের ওয়েব ডেভেলপার ও ডিজিটাল মার্কেটার
+            {SITE.nameBn}, ময়মনসিংহের ওয়েব ডেভেলপার
           </p>
           <p className="mt-6 max-w-xl text-lg leading-8 text-ink-soft">
             I build websites for businesses in Bangladesh and abroad, run the marketing that brings
@@ -397,23 +392,21 @@ export function Home() {
           data-reveal
           className="relative overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink bg-butter p-7 md:p-12"
         >
-          <span aria-hidden="true" className="float-blob -right-16 -top-16 h-56 w-56 bg-apricot" />
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="text-sm font-semibold text-ink-soft">বাংলায় পরিচিতি</p>
+              <p className="text-sm font-semibold text-ink-soft">বাংলায় পড়তে চান?</p>
               <h2 id="bangla-intro" className="display mt-3 text-[clamp(2rem,4.2vw,3.3rem)]">
-                আমি শাইন আখন্দ, ময়মনসিংহের একজন ওয়েব ডেভেলপার
+                আমি শাইন আখন্দ, ময়মনসিংহের ওয়েব ডেভেলপার
               </h2>
               <p className="mt-5 max-w-2xl text-[1.05rem] text-ink-soft">
-                ময়মনসিংহ ও সারা বাংলাদেশের ব্যবসার জন্য দ্রুতগতির ওয়েবসাইট বানাই, এসইও ও ডিজিটাল
-                মার্কেটিং করি, আর লিনাক্স সার্ভার দেখাশোনা করি। এ পর্যন্ত ২১টি প্রতিষ্ঠানের ৬৩টির বেশি
-                প্রজেক্টে কাজ করেছি। ময়মনসিংহের সেরা ওয়েব ডেভেলপার খুঁজছেন? বাংলায়ই কথা বলুন।
+                ব্যবসার ওয়েবসাইট বানাই, গুগলে খুঁজে পাওয়ার ব্যবস্থা করি, সার্ভার দেখি। ২১টি প্রতিষ্ঠানের ৬৩টির
+                বেশি প্রজেক্টে কাজ করেছি। পুরো পরিচয় আর কাজের কথা বাংলায় লিখেছি আলাদা পাতায়।
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-              <ButtonLink href="/bn">বাংলায় বিস্তারিত পড়ুন</ButtonLink>
+              <ButtonLink href="/bn">বাংলা পাতায় যান</ButtonLink>
               <ButtonLink href="/contact" variant="outline">
-                যোগাযোগ করুন
+                কথা বলুন
               </ButtonLink>
             </div>
           </div>

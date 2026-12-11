@@ -1,4 +1,5 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { markdownPathFor, pageToMarkdown } from "./markdown.mjs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -39,8 +40,8 @@ function resolveOutputPath(routePath) {
   return path.join(distDir, routePath.replace(/^\//, ""), "index.html");
 }
 
-function injectPage(template, html, head, fontPreloads) {
-  let output = template;
+function injectPage(template, html, head, fontPreloads, lang = "en") {
+  let output = template.replace('<html lang="en">', `<html lang="${lang}">`);
 
   if (output.includes("<!--seo-head-->")) {
     output = output.replace("<!--seo-head-->", `${fontPreloads}\n    ${head}`);
@@ -128,6 +129,26 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+# Every page has a plain Markdown copy at the same address plus ".md"
+# (for example /about.md, /bn.md), and /llms.txt and /llms-full.txt
+# summarise the whole site. Asking for a page with "Accept: text/markdown"
+# returns the Markdown copy too.
+
 Sitemap: ${siteUrl.replace(/\/$/, "")}/sitemap.xml
 `;
 }
@@ -174,19 +195,22 @@ Canonical website: ${base}
 Location: Mymensingh, Bangladesh
 Telephone: +8801302776234
 Email: me@shineakhanda.dev
-Primary language: English; Bengali-language client work is also relevant.
+Languages: English and Bangla (Bengali). Bangla overview page: ${base}/bn
 Contact backend: Hono running on Cloudflare (Workers static assets or Pages Functions) at /api/contact.
 
 ## Professional identity
 - Web developer and digital marketing professional.
 - Founder and CEO of Cave Technologies, a business-building agency focused on websites, digital marketing, online advertising, and digital growth.
-- 25+ client projects delivered.
-- Experience helping 7+ companies improve sales through budget-conscious marketing.
+- 63+ client projects delivered for 21 companies.
+- Experience helping those companies grow through websites and budget-conscious marketing.
+- Builds open-source software: BreeferCP (a free cPanel & WHM alternative, https://github.com/BreeferCp/cpanel), the Breefer page builder for WordPress & WooCommerce (https://github.com/shineakhanda/breefer-page-builder) and the Breefer admin panel theme, plus smaller tools, fixes and Bangla translations.
+- Name in Bangla: শাইন আখন্দ.
 - Hands-on interest and experience in Linux administration, bare-metal infrastructure, troubleshooting, and recovery.
 - Personal philosophy: "Web development is my profession; system administration is my passion."
 
 ## Core pages
-- [Home](${base}/)
+- [Home](${base}/) (Markdown: ${base}/index.md)
+- [বাংলা — Bangla overview](${base}/bn) (Markdown: ${base}/bn.md)
 - [About](${base}/about)
 - [Selected projects](${base}/projects)
 - [Services](${base}/services)
@@ -194,6 +218,14 @@ Contact backend: Hono running on Cloudflare (Workers static assets or Pages Func
 - [Journal](${base}/blog)
 - [Linux and infrastructure](${base}/infrastructure)
 - [Contact](${base}/contact)
+
+## Open-source projects
+- BreeferCP — free, open-source web hosting control panel built as two panels like cPanel & WHM. Go backend, React/TypeScript frontend. AGPL-3.0. https://github.com/BreeferCp/cpanel
+- Breefer Page Builder — performance-first visual page builder for WordPress & WooCommerce with a free-form canvas, theme builder and static HTML output. GPL-3.0. https://github.com/shineakhanda/breefer-page-builder
+- Breefer Admin Theme — white-label WordPress admin panel theme with a custom dashboard.
+
+## বাংলায় সংক্ষেপে (Summary in Bangla)
+শাইন আখন্দ ময়মনসিংহের একজন ওয়েব ডেভেলপার। ব্যবসার ওয়েবসাইট বানান, এসইও ও বিজ্ঞাপন করেন, লিনাক্স সার্ভার দেখেন। কেভ টেকনোলজিসের প্রতিষ্ঠাতা ও সিইও। ২১টি প্রতিষ্ঠানের ৬৩টির বেশি প্রজেক্টে কাজ করেছেন। BreeferCP নামে একটি ওপেন-সোর্স হোস্টিং কন্ট্রোল প্যানেল বানিয়েছেন। বিস্তারিত বাংলায়: ${base}/bn (Markdown: ${base}/bn.md)
 
 ## Selected projects
 ${projects.map((project) => `- [${project.title}](${base}/projects/${project.slug}) — ${project.summary} Live site: ${project.externalUrl}`).join("\n")}
@@ -212,6 +244,12 @@ ${posts.map((post) => `- [${post.title}](${base}/blog/${post.slug}) — ${post.d
 - X: https://x.com/shine1920e
 - YouTube: https://youtube.com/@lws-1920
 - Discord: https://discord.com/users/1289181620653396100
+
+## Machine-readable copies
+- Every public page has a Markdown copy at the same address plus ".md", for example ${base}/about.md and ${base}/projects/moushafi-hospital.md.
+- Requesting a page with the header "Accept: text/markdown" returns the same Markdown.
+- ${base}/llms-full.txt contains the main pages in one file.
+- ${base}/sitemap.xml lists every page; ${base}/rss.xml lists journal posts.
 
 ## Notes
 This file is a concise, human-readable summary for retrieval systems. It is supplemental; the canonical website remains the authoritative source. No ranking, inclusion, or AI-answer guarantee is implied by its presence.
@@ -257,10 +295,33 @@ async function main() {
     .join("\n    ");
 
   const generated = [];
+  const markdownPages = [];
+  const publicPaths = new Set(manifest.sitemap.map((entry) => entry.path));
+  const lastmodByPath = new Map(manifest.sitemap.map((entry) => [entry.path, entry.lastmod]));
 
   for (const routePath of manifest.paths) {
-    const { html, head } = await render(routePath);
-    const output = injectPage(template, html, head, fontPreloads);
+    const { html, head, lang } = await render(routePath);
+    const isPublic = publicPaths.has(routePath);
+    const pageHead = isPublic
+      ? `${head}\n    <link rel="alternate" type="text/markdown" href="${siteUrl.replace(/\/$/, "")}${markdownPathFor(routePath)}" title="Markdown version" />`
+      : head;
+    const output = injectPage(template, html, pageHead, fontPreloads, lang);
+    if (isPublic) {
+      const markdown = pageToMarkdown({
+        siteUrl,
+        routePath,
+        html,
+        head,
+        lang,
+        updated: lastmodByPath.get(routePath),
+      });
+      if (markdown) {
+        const mdFile = path.join(distDir, markdownPathFor(routePath).replace(/^\//, ""));
+        await mkdir(path.dirname(mdFile), { recursive: true });
+        await writeFile(mdFile, markdown, "utf8");
+        markdownPages.push({ routePath, markdown });
+      }
+    }
     const outputPath = resolveOutputPath(routePath);
     await mkdir(path.dirname(outputPath), { recursive: true });
     await writeFile(outputPath, output, "utf8");
@@ -286,7 +347,20 @@ async function main() {
     "utf8",
   );
 
+  // One file with the main pages, so a tool can read the site in a single request.
+  const fullOrder = ["/", "/bn", "/about", "/services", "/projects", "/skills", "/infrastructure", "/contact"];
+  const fullPages = fullOrder
+    .map((routePath) => markdownPages.find((page) => page.routePath === routePath))
+    .filter(Boolean);
+  const llmsFull = `# ${siteUrl.replace(/^https?:\/\//, "")}: full text of the main pages
+
+Each section below is a page of ${siteUrl}, converted to Markdown. For the short version, see ${siteUrl.replace(/\/$/, "")}/llms.txt.
+
+${fullPages.map((page) => page.markdown).join("\n\n====\n\n")}`;
+  await writeFile(path.join(distDir, "llms-full.txt"), llmsFull, "utf8");
+
   console.log(`Prerendered ${generated.length} routes.`);
+  console.log(`Markdown copies: ${markdownPages.length}`);
   console.log(`Sitemap entries: ${manifest.sitemap.length}`);
   console.log(`Site URL: ${siteUrl}`);
   console.log(`Articles in RSS: ${posts.length}`);

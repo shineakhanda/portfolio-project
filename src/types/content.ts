@@ -159,6 +159,10 @@ export type PageSeo = {
   publishedTime?: string;
   modifiedTime?: string;
   articleTags?: string[];
+  /** BCP 47 language of the page. Defaults to English (Bangladesh). */
+  lang?: "en-BD" | "bn-BD";
+  /** Extra search phrases, mainly for the Bangla page. */
+  keywords?: readonly string[];
 };
 
 export type RouteManifestItem = {

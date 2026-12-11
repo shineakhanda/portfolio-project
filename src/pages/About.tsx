@@ -46,7 +46,7 @@ export function About() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Projects</dt>
-                  <dd>25+ delivered</dd>
+                  <dd>63+ delivered</dd>
                 </div>
               </dl>
             </div>
@@ -177,7 +177,7 @@ export function About() {
             <div className="rounded-[var(--radius-card)] border-[1.5px] border-ink bg-sky p-6">
               <p className="eyebrow text-muted">Measured by</p>
               <p className="mt-4 font-display text-2xl leading-snug">
-                25+ client projects. 7+ companies helped. A focus on useful digital foundations.
+                63+ client projects. 21 companies helped. A focus on useful digital foundations.
               </p>
               <p className="mt-4 text-xs leading-6 text-muted">
                 These are delivered project counts and business outcomes supplied for this

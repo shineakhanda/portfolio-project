@@ -30,7 +30,20 @@ Open **`src/data/site.ts`**. Most personal details on the site come from here:
 - `location`, `phone`, `email`
 - `company`, if you run one. If you don't, see [Removing the company](#removing-the-company)
 - `SOCIAL_LINKS`: your profiles. Delete any you don't use.
-- `ACHIEVEMENTS`: the numbers on the homepage and About page. Only use numbers you can back up.
+- `ACHIEVEMENTS`: the numbers on the homepage and About page. Only use numbers you can back up. The same figures also appear in `src/data/bangla.ts`, the About page copy and `scripts/prerender.mjs` (llms.txt), so update them together.
+- `src/data/openSource.ts`: the open-source projects shown on the homepage, `/projects` and `/bn`.
+- `src/data/bangla.ts`: all Bangla copy for `/bn` (intro, facts, services, FAQ and Bangla search phrases).
+
+## Motion
+
+Scroll animations live in `src/components/motion/ScrollEffects.tsx` and `src/styles/globals.css`:
+
+- `data-reveal` (optionally `="left"`, `"right"` or `"scale"`) fades an element in once as it scrolls into view. Set `--reveal-delay` (ms) in `style` to offset it.
+- `data-stagger` on a list reveals its children one after another.
+- `data-count` on a number like `63+` counts it up from zero. The real value stays in the HTML.
+- `lift-card` gives cards a gentle hover lift; `parallax-slow` drifts an element with scroll.
+
+Content is always visible in the prerendered HTML and without JavaScript, and every effect switches off for visitors who prefer reduced motion. Smooth wheel scrolling uses Lenis on mouse and trackpad only; touch devices keep native scrolling.
 - `EXPERTISE` and `PRINCIPLES`: your services summary and how you work.
 
 Also replace your site address in **`.env.example`** and copy it to `.env`:
@@ -197,3 +210,15 @@ If you don't run a company:
 - [ ] `SITE_URL` and `VITE_SITE_URL` point to your domain
 
 Then follow [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## For AI crawlers and search tools
+
+The build (`scripts/prerender.mjs`, `scripts/markdown.mjs`) writes these next to the HTML:
+
+- A Markdown copy of every public page at the same address plus `.md` (`/about.md`, `/bn.md`, `/index.md`). It is generated from the rendered page, so it always matches what visitors read.
+- `llms.txt` (short summary) and `llms-full.txt` (main pages in one file).
+- A `<link rel="alternate" type="text/markdown">` in every page's head, and the same as a `Link` header from the worker.
+- Asking for a normal page with `Accept: text/markdown` returns its Markdown copy. The `.md` files send a `canonical` header pointing at the HTML page so search engines don't index them as duplicates.
+- `robots.txt` names the main search and AI retrieval bots explicitly. Edit `renderRobots` if you want a different policy for any of them.
+
+When you add a page, add it to `src/lib/routes.ts` and it gets all of the above automatically.

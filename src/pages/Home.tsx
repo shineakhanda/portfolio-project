@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { ProjectTile } from "@/components/projects/ProjectTile";
 import { BlogCard } from "@/components/ui/BlogCard";
+import { OpenSourceSection } from "@/components/projects/OpenSourceSection";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const homeStack = [
@@ -44,6 +45,18 @@ const heroLayers = [
 
 const layerColor = ["bg-sky", "bg-butter", "bg-apricot"] as const;
 
+/* Ticker under the hero: what I do, in English and Bangla. */
+const tickerItems = [
+  { text: "Website development", lang: "en" },
+  { text: "ব্যবসার ওয়েবসাইট", lang: "bn" },
+  { text: "React & Next.js", lang: "en" },
+  { text: "গুগলে খুঁজে পাওয়ার এসইও", lang: "bn" },
+  { text: "Linux servers", lang: "en" },
+  { text: "অনলাইন শপ", lang: "bn" },
+  { text: "Open-source hosting panel", lang: "en" },
+  { text: "ওয়ার্ডপ্রেস সাইট", lang: "bn" },
+] as const;
+
 const afterLaunch = [
   {
     title: "Server setup",
@@ -70,17 +83,25 @@ export function Home() {
   return (
     <div className="home-page">
       {/* Hero */}
-      <section className="container-editorial grid gap-12 pb-16 pt-10 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-24">
-        <div className="lg:col-span-7">
+      <section className="container-editorial relative grid gap-12 pb-12 pt-10 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
+        <div className="relative lg:col-span-7">
           <h1>
             <span className="flex items-center gap-2 text-sm font-semibold text-muted">
               <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
               Shine Akhanda, web developer and digital marketer in {SITE.location.display}
             </span>
             <span className="display mt-5 block text-[clamp(2.9rem,6.6vw,5.6rem)]">
-              Websites that bring in customers, on servers that stay up.
+              <span className="hero-line">
+                <span>Websites that bring in customers,</span>
+              </span>{" "}
+              <span className="hero-line">
+                <span>on servers that stay up.</span>
+              </span>
             </span>
           </h1>
+          <p lang="bn" className="mt-4 text-base font-semibold text-ink-soft">
+            {SITE.nameBn}, ময়মনসিংহের ওয়েব ডেভেলপার
+          </p>
           <p className="mt-6 max-w-xl text-lg leading-8 text-ink-soft">
             I build websites for businesses in Bangladesh and abroad, run the marketing that brings
             people to them, and look after the Linux servers they live on. I also founded{" "}
@@ -109,7 +130,10 @@ export function Home() {
               <div key={stat.label}>
                 <dt className="sr-only">{stat.label}</dt>
                 <dd className="flex items-baseline gap-3">
-                  <span className="font-display text-[2.6rem] font-bold leading-none tracking-[-0.04em]">
+                  <span
+                    data-count
+                    className="font-display text-[2.6rem] font-bold leading-none tracking-[-0.04em] tabular-nums"
+                  >
                     {stat.value}
                   </span>
                   <span className="max-w-[9rem] text-sm font-semibold leading-snug text-muted">
@@ -121,8 +145,8 @@ export function Home() {
           </dl>
         </div>
 
-        <div className="lg:col-span-5">
-          <figure>
+        <div className="relative lg:col-span-5">
+          <figure className="parallax-slow">
             <div className="flex items-end gap-4">
               <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-[1.5px] border-ink bg-butter md:h-32 md:w-32">
                 <img
@@ -158,11 +182,31 @@ export function Home() {
         </div>
       </section>
 
+      {/* Ticker */}
+      <div className="border-y border-line bg-paper-light py-5" aria-hidden="true">
+        <div className="marquee">
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="marquee-track">
+              {tickerItems.map((item) => (
+                <li
+                  key={`${copy}-${item.text}`}
+                  lang={item.lang}
+                  className="flex items-center gap-10 whitespace-nowrap font-display text-[1.35rem] font-bold tracking-[-0.01em] md:text-[1.6rem]"
+                >
+                  {item.text}
+                  <span className="swatch bg-butter-strong" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+
       {/* Selected work */}
-      <section id="selected-work" className="container-editorial scroll-mt-24 pb-20 md:pb-28">
+      <section id="selected-work" className="container-editorial scroll-mt-24 pb-20 pt-16 md:pb-28 md:pt-24">
         <SectionHeading
           title="Recent client work"
-          description="Four live websites for an architecture studio, a hospital, an online madrasa and an international wig manufacturer. Each case study links to the real site."
+          description="63+ client projects for 21 companies. Here are four live ones: an architecture studio, a hospital, an online madrasa and an international wig manufacturer."
           link={{ label: "See all projects", href: "/projects" }}
           className="mb-10 md:mb-14"
         />
@@ -171,6 +215,37 @@ export function Home() {
             <ProjectTile key={project.slug} project={project} className="h-full" />
           ))}
         </div>
+      </section>
+
+      {/* Open source */}
+      <OpenSourceSection className="container-editorial pb-20 md:pb-28" />
+
+      {/* Numbers */}
+      <section className="container-editorial pb-20 md:pb-28" aria-label="Work in numbers">
+        <dl
+          data-stagger
+          className="grid grid-cols-2 overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink md:grid-cols-4"
+        >
+          {ACHIEVEMENTS.map((achievement, index) => (
+            <div
+              key={achievement.label}
+              className={`flex flex-col border-ink/15 p-6 md:p-8 [&:nth-child(odd)]:border-r md:border-r md:last:border-r-0 [&:nth-child(-n+2)]:border-b md:[&:nth-child(-n+2)]:border-b-0 ${
+                ["bg-sky", "bg-butter", "bg-apricot", "bg-paper"][index % 4]
+              }`}
+            >
+              <dt className="order-2 mt-3 text-sm font-bold">{achievement.label}</dt>
+              <dd className="order-1">
+                <span
+                  data-count
+                  className="font-display text-[clamp(2.8rem,6vw,4.6rem)] font-bold leading-none tracking-[-0.04em] tabular-nums"
+                >
+                  {achievement.value}
+                </span>
+              </dd>
+              <dd className="order-3 mt-2 text-xs leading-5 text-ink-soft">{achievement.detail}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* Practice: the three layers in detail */}
@@ -182,11 +257,11 @@ export function Home() {
             link={{ label: "All services", href: "/services" }}
             className="mb-10"
           />
-          <div className="grid gap-4 md:grid-cols-3">
+          <div data-stagger className="grid gap-4 md:grid-cols-3">
             {EXPERTISE.map((item, index) => (
               <article
                 key={item.title}
-                className="flex flex-col rounded-[var(--radius-soft)] border border-line bg-paper p-6"
+                className="lift-card flex flex-col rounded-[var(--radius-soft)] border border-line bg-paper p-6"
               >
                 <p className="flex items-center gap-2 text-sm font-semibold text-muted">
                   <span className={`swatch ${layerColor[index]}`} aria-hidden="true" />
@@ -206,12 +281,12 @@ export function Home() {
       {/* Profile */}
       <section className="container-editorial pb-20 md:pb-28">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
+          <div data-reveal="left" className="lg:col-span-5">
             <h2 className="display text-[clamp(2.3rem,4.4vw,3.8rem)]">
               A developer who also runs a business
             </h2>
           </div>
-          <div className="lg:col-span-7">
+          <div data-reveal className="lg:col-span-7">
             <div className="space-y-5 text-[1.05rem] leading-8 text-ink-soft">
               <p>
                 I&apos;m Shine, a web developer and digital marketer from Mymensingh. Through Cave
@@ -252,7 +327,7 @@ export function Home() {
 
       {/* After launch */}
       <section className="container-editorial pb-20 md:pb-28">
-        <div className="grid overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink lg:grid-cols-12">
+        <div data-reveal="scale" className="grid overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink lg:grid-cols-12">
           <div className="bg-butter p-7 md:p-10 lg:col-span-5">
             <h2 className="display text-[clamp(2.2rem,4vw,3.4rem)]">Launch day is only the start</h2>
             <p className="mt-5 max-w-md text-base leading-7 text-ink-soft">
@@ -270,7 +345,7 @@ export function Home() {
               How I handle servers
             </ButtonLink>
           </div>
-          <div className="grid bg-paper sm:grid-cols-2 lg:col-span-7">
+          <div data-stagger className="grid bg-paper sm:grid-cols-2 lg:col-span-7">
             {afterLaunch.map((item) => (
               <div
                 key={item.title}
@@ -287,7 +362,7 @@ export function Home() {
       {/* Stack */}
       <section className="container-editorial pb-20 md:pb-28">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <div data-reveal="left" className="lg:col-span-4">
             <h2 className="display text-[clamp(2.2rem,4vw,3.4rem)]">Tools I reach for most</h2>
             <p className="mt-5 max-w-sm text-base leading-7 text-muted">
               The stack follows the problem, not the trend. These cover most of my frontend,
@@ -297,17 +372,44 @@ export function Home() {
               Full skills list
             </Link>
           </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-4">
+          <ul data-stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-4">
             {homeStackItems.map((item) => (
               <li
                 key={item.name}
-                className="flex min-h-[6.5rem] flex-col justify-between rounded-[var(--radius-soft)] border border-line bg-paper p-4 transition-colors hover:bg-sky"
+                className="lift-card flex min-h-[6.5rem] flex-col justify-between rounded-[var(--radius-soft)] border border-line bg-paper p-4 hover:bg-sky"
               >
                 <BrandIcon name={item.icon} size={22} className="text-ink" />
                 <span className="mt-4 text-sm font-semibold">{item.name}</span>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* Bangla introduction */}
+      <section lang="bn" className="container-editorial pb-20 md:pb-28" aria-labelledby="bangla-intro">
+        <div
+          data-reveal
+          className="relative overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink bg-butter p-7 md:p-12"
+        >
+          <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="text-sm font-semibold text-ink-soft">বাংলায় পড়তে চান?</p>
+              <h2 id="bangla-intro" className="display mt-3 text-[clamp(2rem,4.2vw,3.3rem)]">
+                আমি শাইন আখন্দ, ময়মনসিংহের ওয়েব ডেভেলপার
+              </h2>
+              <p className="mt-5 max-w-2xl text-[1.05rem] text-ink-soft">
+                ব্যবসার ওয়েবসাইট বানাই, গুগলে খুঁজে পাওয়ার ব্যবস্থা করি, সার্ভার দেখি। ২১টি প্রতিষ্ঠানের ৬৩টির
+                বেশি প্রজেক্টে কাজ করেছি। পুরো পরিচয় আর কাজের কথা বাংলায় লিখেছি আলাদা পাতায়।
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+              <ButtonLink href="/bn">বাংলা পাতায় যান</ButtonLink>
+              <ButtonLink href="/contact" variant="outline">
+                কথা বলুন
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       </section>
 

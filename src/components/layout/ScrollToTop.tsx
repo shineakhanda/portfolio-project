@@ -9,14 +9,15 @@ export function ScrollToTop() {
       const id = decodeURIComponent(hash.slice(1));
       const frame = window.requestAnimationFrame(() => {
         const target = document.getElementById(id);
-        if (target) {
-          target.scrollIntoView({ block: "start" });
-        }
+        if (!target) return;
+        if (window.__lenis) window.__lenis.scrollTo(target, { offset: -96 });
+        else target.scrollIntoView({ block: "start" });
       });
       return () => window.cancelAnimationFrame(frame);
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true });
+    else window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [pathname, hash]);
 
   return null;

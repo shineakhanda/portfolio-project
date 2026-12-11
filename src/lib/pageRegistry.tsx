@@ -58,6 +58,7 @@ export const PAGES = {
   blog: lazyPage("Blog", "Blog", () => import("@/pages/Blog")),
   blogPost: lazyPage("BlogPost", "BlogPost", () => import("@/pages/BlogPost")),
   blogArchive: lazyPage("BlogArchive", "BlogArchive", () => import("@/pages/BlogArchive")),
+  bangla: lazyPage("Bangla", "Bangla", () => import("@/pages/Bangla")),
   contact: lazyPage("Contact", "Contact", () => import("@/pages/Contact")),
   infrastructure: lazyPage("Infrastructure", "Infrastructure", () => import("@/pages/Infrastructure")),
   privacy: lazyPage("Privacy", "Privacy", () => import("@/pages/Privacy")),
@@ -83,6 +84,7 @@ export function getPageEntryForPath(pathname: string): PageEntry {
   if (/^\/blog\/categories\/[^/]+$/.test(path)) return PAGES.blogArchive;
   if (/^\/blog\/tags\/[^/]+$/.test(path)) return PAGES.blogArchive;
   if (/^\/blog\/[^/]+$/.test(path)) return PAGES.blogPost;
+  if (path === "/bn") return PAGES.bangla;
   if (path === "/contact") return PAGES.contact;
   if (path === "/infrastructure") return PAGES.infrastructure;
   if (path === "/privacy") return PAGES.privacy;

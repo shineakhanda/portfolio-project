@@ -15,6 +15,7 @@ const BlogArchive = PAGES.blogArchive.Component;
 const Services = PAGES.services.Component;
 const ServiceDetail = PAGES.serviceDetails.Component;
 const Contact = PAGES.contact.Component;
+const Bangla = PAGES.bangla.Component;
 const Infrastructure = PAGES.infrastructure.Component;
 const Privacy = PAGES.privacy.Component;
 const NotFound = PAGES.notFound.Component;
@@ -67,6 +68,7 @@ export function App() {
           <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="infrastructure" element={<Infrastructure />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="bn" element={<Bangla />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Route>

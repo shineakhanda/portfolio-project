@@ -36,7 +36,11 @@ export function buildManagedHeadTags(seo: PageSeo): ManagedHeadTag[] {
     { kind: "meta", attributes: { name: "author", content: SITE.name } },
     { kind: "link", attributes: { rel: "canonical", href: canonical } },
     { kind: "meta", attributes: { property: "og:site_name", content: SITE.name } },
-    { kind: "meta", attributes: { property: "og:locale", content: "en_BD" } },
+    { kind: "meta", attributes: { property: "og:locale", content: seo.lang === "bn-BD" ? "bn_BD" : "en_BD" } },
+    {
+      kind: "meta",
+      attributes: { property: "og:locale:alternate", content: seo.lang === "bn-BD" ? "en_BD" : "bn_BD" },
+    },
     { kind: "meta", attributes: { property: "og:type", content: seo.type === "article" ? "article" : "website" } },
     { kind: "meta", attributes: { property: "og:title", content: seo.title } },
     { kind: "meta", attributes: { property: "og:description", content: seo.description } },
@@ -51,6 +55,10 @@ export function buildManagedHeadTags(seo: PageSeo): ManagedHeadTag[] {
     { kind: "meta", attributes: { name: "twitter:image", content: image } },
     { kind: "meta", attributes: { name: "twitter:image:alt", content: imageAlt } },
   ];
+
+  if (seo.keywords?.length) {
+    tags.push({ kind: "meta", attributes: { name: "keywords", content: seo.keywords.join(", ") } });
+  }
 
   if (seo.path === "/") {
     tags.push({
@@ -119,6 +127,7 @@ export function applyManagedHead(seo: PageSeo): void {
   if (typeof document === "undefined") return;
 
   document.title = seo.title;
+  document.documentElement.lang = seo.lang === "bn-BD" ? "bn" : "en";
   document.querySelectorAll("[data-managed-seo]").forEach((element) => element.remove());
 
   const tags = buildManagedHeadTags(seo);

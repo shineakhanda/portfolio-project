@@ -12,6 +12,8 @@ type SectionHeadingProps = {
   link?: { label: string; href: string };
   className?: string;
   tone?: "light" | "dark";
+  /** Optional id for the heading, so a section can point aria-labelledby at it. */
+  id?: string;
 };
 
 export function SectionHeading({
@@ -20,11 +22,13 @@ export function SectionHeading({
   link,
   className,
   tone = "light",
+  id,
 }: SectionHeadingProps) {
   return (
-    <div className={cn("grid gap-6 md:grid-cols-12 md:items-end", className)}>
+    <div data-reveal className={cn("grid gap-6 md:grid-cols-12 md:items-end", className)}>
       <div className="md:col-span-8">
         <h2
+          id={id}
           className={cn(
             "display text-[clamp(2.1rem,4.6vw,3.8rem)]",
             tone === "dark" ? "text-paper" : "text-ink",

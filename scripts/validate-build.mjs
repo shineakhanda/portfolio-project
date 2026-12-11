@@ -63,7 +63,8 @@ for (const file of htmlFiles) {
   if (!title) errors.push(`${route}: missing title`);
   if (!description) errors.push(`${route}: missing meta description`);
   if (!canonical) errors.push(`${route}: missing canonical`);
-  if (lang !== "en") errors.push(`${route}: unexpected html lang "${lang}"`);
+  const expectedLang = route === "/bn" ? "bn" : "en";
+  if (lang !== expectedLang) errors.push(`${route}: unexpected html lang "${lang}"`);
   if (h1Count !== 1) errors.push(`${route}: expected one H1, found ${h1Count}`);
 
   if (title) {

@@ -35,6 +35,30 @@ function withHeaders(
   });
 }
 
+/** Address of the Markdown copy of a page: "/" -> "/index.md", "/about" -> "/about.md". */
+function markdownPath(pathname: string): string {
+  return pathname === "/" ? "/index.md" : `${pathname}.md`;
+}
+
+function wantsMarkdown(request: Request): boolean {
+  const accept = request.headers.get("Accept") ?? "";
+  return accept.includes("text/markdown");
+}
+
+/** Markdown copies repeat the page's content, so they point search engines back at the HTML page. */
+function markdownResponse(response: Response, pathname: string, origin: string): Response {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(key, value);
+  }
+  headers.set("Content-Type", "text/markdown; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=3600");
+  headers.set("Vary", "Accept");
+  const htmlPath = pathname === "/index.md" ? "/" : pathname.replace(/\.md$/, "");
+  headers.set("Link", `<${origin}${htmlPath}>; rel="canonical"`);
+  return new Response(response.body, { status: response.status, headers });
+}
+
 async function fetchAsset(
   env: Env,
   request: Request,
@@ -72,11 +96,22 @@ export default {
       return Response.redirect(redirectUrl.toString(), 301);
     }
 
+    // Tools that ask for Markdown get the Markdown copy of the page.
+    if (!/\.[a-z0-9]+$/i.test(pathname) && wantsMarkdown(request)) {
+      const markdown = await fetchAsset(env, request, markdownPath(pathname));
+      if (markdown.status === 200) {
+        return markdownResponse(markdown, markdownPath(pathname), url.origin);
+      }
+    }
+
     let response: Response;
     if (pathname === "/") {
       response = await fetchAsset(env, request, "/index.html");
     } else if (/\.[a-z0-9]+$/i.test(pathname)) {
       response = await fetchAsset(env, request, pathname);
+      if (pathname.endsWith(".md") && response.status === 200) {
+        return markdownResponse(response, pathname, url.origin);
+      }
     } else {
       response = await fetchAsset(env, request, `${pathname}/index.html`);
       if (response.status === 404) {
@@ -89,6 +124,13 @@ export default {
       return withHeaders(notFound, pathname, 404);
     }
 
-    return withHeaders(response, pathname);
+    const result = withHeaders(response, pathname);
+    const contentType = result.headers.get("Content-Type") ?? "";
+    if (contentType.includes("text/html") && response.status === 200) {
+      // Tell caches the answer can differ for Markdown requests, and point to the Markdown copy.
+      result.headers.append("Vary", "Accept");
+      result.headers.set("Link", `<${url.origin}${markdownPath(pathname)}>; rel="alternate"; type="text/markdown"`);
+    }
+    return result;
   },
 };

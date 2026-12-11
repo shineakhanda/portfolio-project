@@ -3,6 +3,7 @@ import { ProjectTile } from "@/components/projects/ProjectTile";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { OpenSourceSection } from "@/components/projects/OpenSourceSection";
 
 /* Wide, two narrow, wide: a simple rhythm for four projects. */
 const layout = (index: number, total: number) =>
@@ -23,9 +24,9 @@ export function Projects() {
           title="Websites that real businesses run on"
           intro={
             <p>
-              Four live client websites: an architecture studio, a hospital in Mymensingh, an online
-              madrasa and an international wig manufacturer. Open any of them to read the case
-              study, or visit the real site.
+              63+ client projects for 21 companies so far. Here are four live ones you can visit (an
+              architecture studio, a hospital in Mymensingh, an online madrasa and an international
+              wig manufacturer), followed by the open-source products I build in public.
             </p>
           }
         />
@@ -51,8 +52,10 @@ export function Projects() {
         </p>
       </section>
 
+      <OpenSourceSection className="container-editorial pb-20 md:pb-28" />
+
       <section className="container-editorial pb-20 md:pb-28">
-        <div className="grid gap-8 rounded-[var(--radius-card)] bg-paper-deep p-7 md:grid-cols-12 md:items-center md:p-12">
+        <div data-reveal className="grid gap-8 rounded-[var(--radius-card)] bg-paper-deep p-7 md:grid-cols-12 md:items-center md:p-12">
           <div className="md:col-span-8">
             <h2 className="display text-[clamp(2.2rem,4.4vw,3.6rem)]">Want yours to be the next one?</h2>
             <p className="mt-4 max-w-xl text-base leading-7 text-muted">

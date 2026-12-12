@@ -60,26 +60,59 @@ function coverSvg({ dark, number, category, variant }) {
   </svg>`;
 }
 
+const portraitSource = path.join(root, "scripts", "source", "shine-akhanda.jpg");
+
+/** The source is a round badge on a white square: crop to the badge and cut the corners out. */
+async function roundPortrait(size) {
+  const trimmed = await sharp(portraitSource)
+    .trim({ background: "#ffffff", threshold: 12 })
+    .resize(size, size, { fit: "cover" })
+    .toBuffer();
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#fff"/></svg>`,
+  );
+  return sharp(trimmed).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+}
+
 async function generatePortrait() {
-  const source = path.join(publicDir, "android-chrome-512x512.png");
-  await sharp(source)
-    .trim({ background: "#ffffff", threshold: 8 })
-    .resize(512, 512, { fit: "contain", background: "#f2f0ea" })
-    .flatten({ background: "#f2f0ea" })
-    .webp({ quality: 84 })
-    .toFile(path.join(imagesDir, "shine-akhanda-portrait.webp"));
-  await sharp(source)
-    .trim({ background: "#ffffff", threshold: 8 })
-    .resize(512, 512, { fit: "contain", background: "#f2f0ea" })
+  const round = await roundPortrait(768);
+  await sharp(round).webp({ quality: 86, alphaQuality: 100 }).toFile(path.join(imagesDir, "shine-akhanda-portrait.webp"));
+  await sharp(round)
     .flatten({ background: "#f2f0ea" })
     .jpeg({ quality: 92, progressive: true })
     .toFile(path.join(imagesDir, "shine-akhanda.jpg"));
 }
 
+/** Browser-tab, home-screen and PWA icons come from the same portrait. */
+async function generateIcons() {
+  const full = await roundPortrait(1024);
+  const png = (size) => sharp(full).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
+  await sharp(await png(512)).toFile(path.join(publicDir, "android-chrome-512x512.png"));
+  await sharp(await png(192)).toFile(path.join(publicDir, "android-chrome-192x192.png"));
+  await sharp(full).resize(180, 180).flatten({ background: "#ffffff" }).png().toFile(path.join(publicDir, "apple-touch-icon.png"));
+  const small = [16, 32];
+  for (const size of small) await sharp(await png(size)).toFile(path.join(publicDir, `favicon-${size}x${size}.png`));
+  // favicon.ico: an ICO container holding the two PNGs.
+  const images = await Promise.all(small.map(png));
+  const header = Buffer.alloc(6 + 16 * images.length);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  let offset = header.length;
+  images.forEach((img, i) => {
+    const o = 6 + i * 16;
+    header[o] = small[i];
+    header[o + 1] = small[i];
+    header.writeUInt16LE(1, o + 4);
+    header.writeUInt16LE(32, o + 6);
+    header.writeUInt32LE(img.length, o + 8);
+    header.writeUInt32LE(offset, o + 12);
+    offset += img.length;
+  });
+  await writeFile(path.join(publicDir, "favicon.ico"), Buffer.concat([header, ...images]));
+}
+
 async function generateDefaultOg() {
-  const portrait = await sharp(path.join(publicDir, "android-chrome-512x512.png"))
-    .trim({ background: "#ffffff", threshold: 8 })
-    .resize(420, 420, { fit: "contain", background: "#f2f0ea" })
+  const portrait = await sharp(await roundPortrait(420))
     .flatten({ background: "#f2f0ea" })
     .toBuffer();
 
@@ -155,6 +188,7 @@ async function main() {
   await mkdir(projectsDir, { recursive: true });
 
   await generatePortrait();
+  await generateIcons();
   await generateDefaultOg();
   await generateProjectAssets();
   await generateBlogCovers();

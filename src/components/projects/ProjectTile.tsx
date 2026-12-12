@@ -81,6 +81,7 @@ export function ProjectTile({ project, size = "narrow", priority = false, classN
           )}
         >
           <img
+            data-scroll-img
             src={project.image.src}
             alt={project.image.alt}
             width={project.image.width}

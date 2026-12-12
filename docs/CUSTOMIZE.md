@@ -45,8 +45,8 @@ Reveals (once, when an element arrives):
 - `data-count` on a number like `63+` counts it up from zero. The real value stays in the HTML.
 
 Scroll-linked (continuous, forwards and backwards):
+- `data-scroll-img` on an image drifts it slowly inside its frame (the frame needs `overflow-hidden`); used on project screenshots.
 
-- `<ScrollText />` renders big words that slide sideways as you scroll. `direction={1}` moves right to left, `-1` left to right, `speed` scales the distance. They lean slightly with scroll speed.
 - `data-parallax="0.14"` drifts an element vertically at a fraction of the scroll (negative reverses it).
 - `data-scroll-scale` makes a panel grow from 90% to full size as it arrives.
 - `data-scroll-fade` eases a section's content up and out as it scrolls away.

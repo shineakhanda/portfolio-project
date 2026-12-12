@@ -8,7 +8,6 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { ProjectTile } from "@/components/projects/ProjectTile";
 import { BlogCard } from "@/components/ui/BlogCard";
-import { ScrollText } from "@/components/motion/ScrollText";
 import { OpenSourceSection } from "@/components/projects/OpenSourceSection";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -137,7 +136,7 @@ export function Home() {
         <div className="relative lg:col-span-5">
           <figure data-parallax="0.14">
             <div className="flex items-end gap-4">
-              <div className="img-wipe relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-[1.5px] border-ink bg-butter md:h-32 md:w-32">
+              <div className="portrait-badge relative h-28 w-28 shrink-0 md:h-32 md:w-32">
                 <img
                   src={SITE.portrait.src}
                   alt={SITE.portrait.alt}
@@ -169,25 +168,6 @@ export function Home() {
             </p>
           </figure>
         </div>
-      </section>
-
-      {/* Words that slide sideways as the page scrolls */}
-      <section className="overflow-hidden border-y border-line bg-paper-light py-6 md:py-10" aria-hidden="true">
-        <ScrollText
-          direction={1}
-          items={[
-            { text: "Websites that bring in customers", lang: "en" },
-            { text: "ওয়েবসাইট বানাই", lang: "bn", muted: true },
-          ]}
-        />
-        <ScrollText
-          direction={-1}
-          speed={1.15}
-          items={[
-            { text: "Servers that stay up", lang: "en" },
-            { text: "সার্ভার চালু রাখি", lang: "bn", muted: true },
-          ]}
-        />
       </section>
 
       {/* Selected work */}

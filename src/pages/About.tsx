@@ -87,7 +87,7 @@ export function About() {
                 height={SITE.portrait.height}
                 loading="lazy"
                 decoding="async"
-                className="aspect-square w-full rounded-full border-[1.5px] border-ink bg-butter object-cover object-center"
+                className="portrait-badge aspect-square w-full rounded-full object-cover object-center"
               />
               <figcaption className="mt-3 border-t border-line pt-3 text-[0.8rem] leading-5 text-muted">
                 Web development is my profession; system administration is my passion.

@@ -15,8 +15,8 @@ import { useLocation } from "react-router-dom";
 
   Content is fully visible in the prerendered HTML and without JavaScript; the
   hidden start states only exist once <html> has .motion-ready. Everything is
-  skipped when the visitor prefers reduced motion. Smooth wheel scrolling uses
-  Lenis on mouse and trackpad; touch devices keep native scrolling.
+  skipped when the visitor prefers reduced motion. Smooth scrolling uses
+  Lenis for wheel, trackpad and touch.
 */
 
 type LenisLike = {
@@ -152,14 +152,18 @@ export function ScrollEffects() {
     };
     raf = requestAnimationFrame(frame);
 
-    if (window.matchMedia("(pointer: fine)").matches) {
+    {
       void import("lenis")
         .then(({ default: Lenis }) => {
           if (destroyed) return;
           lenis = new Lenis({
-            lerp: 0.07,
-            wheelMultiplier: 0.55,
+            lerp: 0.06,
+            wheelMultiplier: 0.38,
             smoothWheel: true,
+            // Phones and tablets get the same heavier, eased feel.
+            syncTouch: true,
+            syncTouchLerp: 0.07,
+            touchMultiplier: 0.7,
             autoRaf: false,
             anchors: { offset: -96 },
           }) as unknown as LenisLike;

@@ -237,8 +237,8 @@ export function ScrollEffects() {
         .then(({ default: Lenis }) => {
           if (destroyed) return;
           lenis = new Lenis({
-            lerp: 0.085,
-            wheelMultiplier: 0.95,
+            lerp: 0.07,
+            wheelMultiplier: 0.55,
             smoothWheel: true,
             autoRaf: false,
             anchors: { offset: -96 },

@@ -52,7 +52,7 @@ Scroll-linked motion uses Framer Motion (`src/components/motion/ScrollMotion.tsx
 - `<ScrollImage>` is an `<img>` that drifts inside its frame (the frame needs `overflow-hidden`); used on project screenshots.
 - `lift-card` gives cards a gentle hover lift; `img-wipe` unveils a portrait on first paint.
 
-Content is always visible in the prerendered HTML and without JavaScript, and every effect switches off for visitors who prefer reduced motion. Smooth wheel scrolling uses Lenis on mouse and trackpad only; touch devices keep native scrolling.
+Content is always visible in the prerendered HTML and without JavaScript, and every effect switches off for visitors who prefer reduced motion. Smooth scrolling uses Lenis for wheel, trackpad and touch; the feel is set by `wheelMultiplier`, `touchMultiplier` and `lerp` in `ScrollEffects.tsx` (lower = heavier).
 
 ## For AI crawlers and search tools
 

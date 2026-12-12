@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PROJECTS } from "@/data/projects";
+import { ScrollImage } from "@/components/motion/ScrollMotion";
 import { BrowserFrame } from "@/components/projects/BrowserFrame";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/content";
@@ -80,8 +81,7 @@ export function ProjectTile({ project, size = "narrow", priority = false, classN
             wide && "lg:flex-1 lg:rounded-tr-none lg:border-r-0",
           )}
         >
-          <img
-            data-scroll-img
+          <ScrollImage
             src={project.image.src}
             alt={project.image.alt}
             width={project.image.width}

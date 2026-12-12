@@ -2,20 +2,16 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 /*
-  Site-wide scroll behaviour. Everything is driven by how far the visitor has
-  scrolled, not by timers, and runs from one animation frame loop so smooth
-  scrolling and the effects below stay in step.
+  Site-wide scroll behaviour: reveals as elements enter view, number count-ups,
+  and smooth wheel scrolling (Lenis).
 
   Reveals (once, as an element enters view)
   - [data-reveal]  fades and rises; ="left" | "right" | "scale" | "heading" vary it.
   - [data-stagger] reveals its children one after another.
   - [data-count]   counts a number up from zero. The real value stays in the HTML.
 
-  Scroll-linked (continuous, follows the scroll position both ways)
-  - [data-scroll-img]       an image drifts slowly inside its frame (give the frame overflow-hidden).
-  - [data-parallax="0.12"]  drifts vertically at a fraction of the scroll (negative reverses).
-  - [data-scroll-scale]     a panel grows from 90% to full size as it arrives.
-  - [data-scroll-fade]      content eases up and fades as its section scrolls away.
+  Scroll-linked motion (parallax, panels growing in, fades, drifting images)
+  lives in ScrollMotion.tsx and uses Framer Motion.
 
   Content is fully visible in the prerendered HTML and without JavaScript; the
   hidden start states only exist once <html> has .motion-ready. Everything is
@@ -37,10 +33,7 @@ declare global {
 
 const REVEAL_SELECTOR = "[data-reveal]:not(.is-revealed), [data-stagger]:not(.is-revealed)";
 const COUNT_SELECTOR = "[data-count]:not([data-counted])";
-const SCENE_SELECTOR = "[data-scroll-img], [data-parallax], [data-scroll-scale], [data-scroll-fade]";
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143,7 +136,7 @@ export function ScrollEffects() {
     };
   }, [pathname]);
 
-  // Smooth scrolling and scroll-linked scenes, in one animation frame loop.
+  // Smooth wheel scrolling (Lenis), stepped from one animation frame loop.
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
@@ -152,85 +145,12 @@ export function ScrollEffects() {
     let destroyed = false;
     let raf = 0;
 
-    // Elements currently near the viewport, so off-screen ones cost nothing.
-    const visible = new Set<HTMLElement>();
-    const tracked = new Set<HTMLElement>();
-    const sceneObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const element = entry.target as HTMLElement;
-          if (entry.isIntersecting) visible.add(element);
-          else visible.delete(element);
-        }
-      },
-      { rootMargin: "25% 0px 25% 0px" },
-    );
-
-    const track = () => {
-      document.querySelectorAll<HTMLElement>(SCENE_SELECTOR).forEach((element) => {
-        if (tracked.has(element)) return;
-        tracked.add(element);
-        // Measure the parent: it doesn't move with the element's own transform.
-        sceneObserver.observe(element.parentElement ?? element);
-        element.dataset.sceneReady = "true";
-      });
-    };
-
-    // The observer watches parents; map them back to the scene elements.
-    const parentVisible = (element: HTMLElement) => visible.has(element.parentElement ?? element);
-
     const frame = (time: number) => {
       if (destroyed) return;
       lenis?.raf(time);
-
-      const vh = window.innerHeight;
-
-      for (const element of tracked) {
-        if (!element.isConnected) {
-          tracked.delete(element);
-          continue;
-        }
-        if (!parentVisible(element)) continue;
-        const box = (element.parentElement ?? element).getBoundingClientRect();
-        // 0 when the box enters at the bottom of the screen, 1 when it leaves at the top.
-        const pass = clamp((vh - box.top) / (vh + box.height), 0, 1);
-
-        if (element.hasAttribute("data-scroll-img")) {
-          const shift = (0.5 - pass) * box.height * 0.09;
-          element.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.1)`;
-        }
-
-        if (element.dataset.parallax) {
-          const amount = Number(element.dataset.parallax) || 0;
-          element.style.transform = `translate3d(0, ${((0.5 - pass) * amount * vh).toFixed(1)}px, 0)`;
-        }
-
-        if (element.hasAttribute("data-scroll-scale")) {
-          const arrive = clamp((vh - box.top) / (vh * 0.7), 0, 1);
-          const scale = 0.9 + 0.1 * easeOut(arrive);
-          element.style.transform = `scale(${scale.toFixed(4)})`;
-        }
-
-        if (element.hasAttribute("data-scroll-fade")) {
-          const away = clamp(-box.top / (box.height * 0.75), 0, 1);
-          element.style.transform = `translate3d(0, ${(-away * 70).toFixed(1)}px, 0)`;
-          element.style.opacity = (1 - away * 0.9).toFixed(3);
-        }
-      }
-
       raf = requestAnimationFrame(frame);
     };
-
-    track();
     raf = requestAnimationFrame(frame);
-
-    const main = document.getElementById("main-content");
-    let pending = 0;
-    const mutationObserver = new MutationObserver(() => {
-      cancelAnimationFrame(pending);
-      pending = requestAnimationFrame(track);
-    });
-    if (main) mutationObserver.observe(main, { childList: true, subtree: true });
 
     if (window.matchMedia("(pointer: fine)").matches) {
       void import("lenis")
@@ -254,9 +174,6 @@ export function ScrollEffects() {
     return () => {
       destroyed = true;
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(pending);
-      mutationObserver.disconnect();
-      sceneObserver.disconnect();
       lenis?.destroy();
       window.__lenis = undefined;
       root.classList.remove("has-smooth-scroll");

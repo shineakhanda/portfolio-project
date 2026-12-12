@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { ProjectTile } from "@/components/projects/ProjectTile";
 import { BlogCard } from "@/components/ui/BlogCard";
+import { ScrollFade, ScrollParallax, ScrollScale } from "@/components/motion/ScrollMotion";
 import { OpenSourceSection } from "@/components/projects/OpenSourceSection";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -72,7 +73,7 @@ export function Home() {
     <div className="home-page">
       {/* Hero */}
       <section className="container-editorial relative grid gap-12 pb-12 pt-10 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
-        <div data-scroll-fade className="relative lg:col-span-7">
+        <ScrollFade className="relative lg:col-span-7">
           <h1>
             <span className="flex items-center gap-2 text-sm font-semibold text-muted">
               <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
@@ -131,10 +132,10 @@ export function Home() {
               </div>
             ))}
           </dl>
-        </div>
+        </ScrollFade>
 
         <div className="relative lg:col-span-5">
-          <figure data-parallax="0.14">
+          <ScrollParallax as="figure" amount={40}>
             <div className="flex items-end gap-4">
               <div className="portrait-badge relative h-28 w-28 shrink-0 md:h-32 md:w-32">
                 <img
@@ -166,7 +167,7 @@ export function Home() {
             <p className="mt-5 max-w-sm text-sm leading-6 text-muted">
               {SITE.tagline}
             </p>
-          </figure>
+          </ScrollParallax>
         </div>
       </section>
 
@@ -295,7 +296,7 @@ export function Home() {
 
       {/* After launch */}
       <section className="container-editorial pb-20 md:pb-28">
-        <div data-scroll-scale className="grid overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink lg:grid-cols-12">
+        <ScrollScale className="grid overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink lg:grid-cols-12">
           <div className="bg-butter p-7 md:p-10 lg:col-span-5">
             <h2 className="display text-[clamp(2.2rem,4vw,3.4rem)]">Launch day is only the start</h2>
             <p className="mt-5 max-w-md text-base leading-7 text-ink-soft">
@@ -324,7 +325,7 @@ export function Home() {
               </div>
             ))}
           </div>
-        </div>
+        </ScrollScale>
       </section>
 
       {/* Stack */}
@@ -356,10 +357,7 @@ export function Home() {
 
       {/* Bangla introduction */}
       <section lang="bn" className="container-editorial pb-20 md:pb-28" aria-labelledby="bangla-intro">
-        <div
-          data-scroll-scale
-          className="relative overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink bg-butter p-7 md:p-12"
-        >
+        <ScrollScale className="relative overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-ink bg-butter p-7 md:p-12">
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <p className="text-sm font-semibold text-ink-soft">বাংলায় পড়তে চান?</p>
@@ -378,7 +376,7 @@ export function Home() {
               </ButtonLink>
             </div>
           </div>
-        </div>
+        </ScrollScale>
       </section>
 
       {/* Journal */}

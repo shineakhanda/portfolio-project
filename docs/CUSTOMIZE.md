@@ -44,12 +44,12 @@ Reveals (once, when an element arrives):
 - `data-stagger` on a list reveals its children one after another.
 - `data-count` on a number like `63+` counts it up from zero. The real value stays in the HTML.
 
-Scroll-linked (continuous, forwards and backwards):
-- `data-scroll-img` on an image drifts it slowly inside its frame (the frame needs `overflow-hidden`); used on project screenshots.
+Scroll-linked motion uses Framer Motion (`src/components/motion/ScrollMotion.tsx`). Each piece follows the scroll position through a spring, so it eases both ways and never jumps:
 
-- `data-parallax="0.14"` drifts an element vertically at a fraction of the scroll (negative reverses it).
-- `data-scroll-scale` makes a panel grow from 90% to full size as it arrives.
-- `data-scroll-fade` eases a section's content up and out as it scrolls away.
+- `<ScrollParallax amount={40}>` drifts its content vertically at its own pace (`as="figure"` etc. changes the tag).
+- `<ScrollScale>` makes a panel grow from 92% to full size as it arrives.
+- `<ScrollFade>` eases a section's content up and out as it scrolls away.
+- `<ScrollImage>` is an `<img>` that drifts inside its frame (the frame needs `overflow-hidden`); used on project screenshots.
 - `lift-card` gives cards a gentle hover lift; `img-wipe` unveils a portrait on first paint.
 
 Content is always visible in the prerendered HTML and without JavaScript, and every effect switches off for visitors who prefer reduced motion. Smooth wheel scrolling uses Lenis on mouse and trackpad only; touch devices keep native scrolling.

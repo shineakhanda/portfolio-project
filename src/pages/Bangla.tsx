@@ -1,3 +1,4 @@
+import { ScrollFade, ScrollParallax, ScrollScale } from "@/components/motion/ScrollMotion";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SITE } from "@/data/site";
@@ -36,7 +37,7 @@ export function Bangla() {
 
       {/* Opening */}
       <header className="container-editorial grid gap-12 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-12 lg:items-center">
-        <div data-scroll-fade className="lg:col-span-8">
+        <ScrollFade className="lg:col-span-8">
           <p className="flex items-center gap-2 text-sm font-semibold text-muted">
             <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
             {BN_PAGE.eyebrow}
@@ -59,10 +60,10 @@ export function Bangla() {
               {SITE.phone.display}
             </a>
           </div>
-        </div>
+        </ScrollFade>
 
         <figure className="lg:col-span-4">
-          <div data-parallax="0.14" className="portrait-badge relative mx-auto w-56 md:w-64 lg:ml-auto lg:mr-0">
+          <ScrollParallax amount={36} className="portrait-badge relative mx-auto w-56 md:w-64 lg:ml-auto lg:mr-0">
             <img
               src={SITE.portrait.src}
               alt="শাইন আখন্দ, ময়মনসিংহের ওয়েব ডেভেলপার"
@@ -75,7 +76,7 @@ export function Bangla() {
             <figcaption className="mt-3 text-sm text-muted">
               শাইন আখন্দ, <span lang="en">{BN_PAGE.note}</span>
             </figcaption>
-          </div>
+          </ScrollParallax>
         </figure>
       </header>
 
@@ -253,10 +254,7 @@ export function Bangla() {
 
       {/* Contact */}
       <section className="container-editorial pb-16 md:pb-24">
-        <div
-          data-scroll-scale
-          className="grid gap-8 rounded-[var(--radius-card)] border-[1.5px] border-ink bg-apricot p-7 md:grid-cols-12 md:items-center md:p-12"
-        >
+        <ScrollScale className="grid gap-8 rounded-[var(--radius-card)] border-[1.5px] border-ink bg-apricot p-7 md:grid-cols-12 md:items-center md:p-12">
           <div className="md:col-span-7">
             <h2 className="display text-[clamp(2rem,4vw,3.2rem)]">আপনার সাইটটা নিয়ে কথা বলি?</h2>
             <p className="mt-4 text-[1.05rem] text-ink-soft">
@@ -273,7 +271,7 @@ export function Bangla() {
               {SITE.email.display}
             </a>
           </div>
-        </div>
+        </ScrollScale>
         <p className="mt-8 text-sm text-muted">
           <Link to="/" className="link-underline" lang="en" hrefLang="en">
             Read this site in English

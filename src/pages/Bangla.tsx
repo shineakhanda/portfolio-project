@@ -15,7 +15,6 @@ import {
 } from "@/data/bangla";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ScrollText } from "@/components/motion/ScrollText";
 
 const toBn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
@@ -63,7 +62,7 @@ export function Bangla() {
         </div>
 
         <figure className="lg:col-span-4">
-          <div data-parallax="0.14" className="img-wipe relative mx-auto w-56 rounded-full md:w-64 lg:ml-auto lg:mr-0">
+          <div data-parallax="0.14" className="portrait-badge relative mx-auto w-56 md:w-64 lg:ml-auto lg:mr-0">
             <img
               src={SITE.portrait.src}
               alt="শাইন আখন্দ, ময়মনসিংহের ওয়েব ডেভেলপার"
@@ -71,7 +70,7 @@ export function Bangla() {
               height={SITE.portrait.height}
               fetchPriority="high"
               decoding="async"
-              className="aspect-square w-full rounded-full border-[1.5px] border-ink bg-butter object-cover"
+              className="aspect-square w-full rounded-full object-cover"
             />
             <figcaption className="mt-3 text-sm text-muted">
               শাইন আখন্দ, <span lang="en">{BN_PAGE.note}</span>
@@ -79,25 +78,6 @@ export function Bangla() {
           </div>
         </figure>
       </header>
-
-      {/* Words that slide sideways as the page scrolls */}
-      <section className="overflow-hidden pb-6 md:pb-10" aria-hidden="true">
-        <ScrollText
-          direction={1}
-          items={[
-            { text: "ওয়েবসাইট বানাই", lang: "bn" },
-            { text: "গুগলে খুঁজে পাওয়া", lang: "bn", muted: true },
-          ]}
-        />
-        <ScrollText
-          direction={-1}
-          speed={1.15}
-          items={[
-            { text: "সার্ভার চালু রাখি", lang: "bn" },
-            { text: "ওপেন-সোর্স", lang: "bn", muted: true },
-          ]}
-        />
-      </section>
 
       {/* Numbers */}
       <section className="border-y border-ink bg-paper-light" aria-label="কাজের হিসাব">

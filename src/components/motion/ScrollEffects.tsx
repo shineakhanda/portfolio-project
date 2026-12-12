@@ -12,8 +12,7 @@ import { useLocation } from "react-router-dom";
   - [data-count]   counts a number up from zero. The real value stays in the HTML.
 
   Scroll-linked (continuous, follows the scroll position both ways)
-  - [data-scroll-x="1|-1"]  slides a row of text sideways; skews slightly with scroll speed.
-                            Optional data-scroll-speed multiplier.
+  - [data-scroll-img]       an image drifts slowly inside its frame (give the frame overflow-hidden).
   - [data-parallax="0.12"]  drifts vertically at a fraction of the scroll (negative reverses).
   - [data-scroll-scale]     a panel grows from 90% to full size as it arrives.
   - [data-scroll-fade]      content eases up and fades as its section scrolls away.
@@ -38,7 +37,7 @@ declare global {
 
 const REVEAL_SELECTOR = "[data-reveal]:not(.is-revealed), [data-stagger]:not(.is-revealed)";
 const COUNT_SELECTOR = "[data-count]:not([data-counted])";
-const SCENE_SELECTOR = "[data-scroll-x], [data-parallax], [data-scroll-scale], [data-scroll-fade]";
+const SCENE_SELECTOR = "[data-scroll-img], [data-parallax], [data-scroll-scale], [data-scroll-fade]";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -156,7 +155,6 @@ export function ScrollEffects() {
     // Elements currently near the viewport, so off-screen ones cost nothing.
     const visible = new Set<HTMLElement>();
     const tracked = new Set<HTMLElement>();
-    const skew = new WeakMap<HTMLElement, number>();
     const sceneObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -181,16 +179,11 @@ export function ScrollEffects() {
     // The observer watches parents; map them back to the scene elements.
     const parentVisible = (element: HTMLElement) => visible.has(element.parentElement ?? element);
 
-    let lastY = window.scrollY;
     const frame = (time: number) => {
       if (destroyed) return;
       lenis?.raf(time);
 
-      const y = window.scrollY;
-      const velocity = y - lastY;
-      lastY = y;
       const vh = window.innerHeight;
-      const vw = window.innerWidth;
 
       for (const element of tracked) {
         if (!element.isConnected) {
@@ -202,14 +195,9 @@ export function ScrollEffects() {
         // 0 when the box enters at the bottom of the screen, 1 when it leaves at the top.
         const pass = clamp((vh - box.top) / (vh + box.height), 0, 1);
 
-        if (element.dataset.scrollX) {
-          const direction = Number(element.dataset.scrollX) || 1;
-          const speed = Number(element.dataset.scrollSpeed) || 1;
-          const x = (0.5 - pass) * vw * 0.6 * speed * direction;
-          const target = clamp(-velocity * 0.22 * direction, -8, 8);
-          const next = (skew.get(element) ?? 0) + (target - (skew.get(element) ?? 0)) * 0.12;
-          skew.set(element, next);
-          element.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), 0, 0) skewX(${next.toFixed(2)}deg)`;
+        if (element.hasAttribute("data-scroll-img")) {
+          const shift = (0.5 - pass) * box.height * 0.09;
+          element.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.1)`;
         }
 
         if (element.dataset.parallax) {

@@ -8,6 +8,11 @@
   font-display: swap;
 }
 
+:root {
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+}
+
 @theme {
   --font-sans: "Manrope Variable", "Hind Siliguri", "Helvetica Neue", Arial, sans-serif;
   --font-display: "Bricolage Grotesque", "Manrope Variable", "Hind Siliguri", "Helvetica Neue", Arial, sans-serif;

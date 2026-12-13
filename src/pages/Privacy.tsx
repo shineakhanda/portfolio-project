@@ -94,6 +94,10 @@ export function Privacy() {
                   maintain service reliability.
                 </p>
                 <p>
+                  A small script that preloads linked pages is served from cdnjs, which receives the
+                  same kind of technical request data when your browser downloads it.
+                </p>
+                <p>
                   If a contact-delivery provider is enabled, the information you submit is transmitted
                   to that provider so the message can be delivered. Provider details and retention
                   terms depend on the configured service.

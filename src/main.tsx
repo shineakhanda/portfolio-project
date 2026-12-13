@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, version as reactVersion } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "@fontsource-variable/newsreader/wght.css";
@@ -43,6 +43,18 @@ async function boot() {
     createRoot(container).render(application);
   }
 }
+
+declare global {
+  interface Window {
+    quicklink?: { listen(options?: { limit?: number; ignores?: RegExp[] }): void };
+  }
+}
+
+Object.assign(window, { React: { version: reactVersion }, __vite_is_modern_browser: true });
+
+window.addEventListener("load", () => {
+  window.quicklink?.listen({ limit: 4, ignores: [/\/api\//, /\.[a-z0-9]+$/i, /#/] });
+});
 
 // Module scripts run after the HTML is parsed, so hydrate straight away.
 // Waiting for window "load" kept buttons (like the mobile menu) unresponsive

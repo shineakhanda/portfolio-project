@@ -238,6 +238,7 @@ ${posts.map((post) => `- [${post.title}](${base}/blog/${post.slug}) — ${post.d
 
 ## Official profiles
 - GitHub: https://github.com/shineakhanda4
+- GitHub (open-source projects): https://github.com/shineakhanda
 - Cave Technologies GitHub: https://github.com/caveweb1920
 - LinkedIn: https://linkedin.com/in/shineakhanda
 - Facebook: https://fb.me/shine1920.me

@@ -15,9 +15,11 @@ const ORGANISATION_ID = `${SITE.url}/#cave-technologies`;
 const WEBSITE_ID = `${SITE.url}/#website`;
 const BLOG_ID = `${SITE.url}/blog#blog`;
 
-const personalProfiles = SOCIAL_LINKS.filter((link) => link.icon !== "github-cave").map(
-  (link) => link.href,
-);
+const personalProfiles = [
+  ...SOCIAL_LINKS.filter((link) => link.icon !== "github-cave").map((link) => link.href),
+  // Second personal account, where the open-source repositories live.
+  "https://github.com/shineakhanda",
+];
 
 const skillNames = [...new Set(getAllSkills().map((item) => item.name))];
 

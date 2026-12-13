@@ -16,6 +16,7 @@
     "build": "npm run typecheck && npm run build:client && npm run build:ssr && npm run prerender",
     "preview": "node scripts/serve-static.mjs",
     "preview:vite": "vite preview --port 4173",
+    "indexnow": "node scripts/indexnow.mjs",
     "assets": "node scripts/generate-assets.mjs",
     "audit": "node scripts/audit.mjs",
     "validate": "node scripts/validate-build.mjs",

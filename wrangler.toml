@@ -12,9 +12,20 @@ run_worker_first = true
 [observability]
 enabled = true
 
+# All custom domains for this Worker must be listed here. Wrangler treats
+# [[routes]] as the complete set: deploying with only the ai host listed
+# removed the apex/www custom domains and took the human site down
+# (2027-01-02). Keep apex, www, and ai together.
+[[routes]]
+pattern = "shineakhanda.dev"
+custom_domain = true
+
+[[routes]]
+pattern = "www.shineakhanda.dev"
+custom_domain = true
+
 # AI-dedicated machine-readable host (same Worker; host-based routing in
-# worker/index.ts). Deploying creates/attaches this custom domain + DNS.
-# Apex/www custom domains already exist in Cloudflare and are untouched.
+# worker/index.ts).
 [[routes]]
 pattern = "ai.shineakhanda.dev"
 custom_domain = true

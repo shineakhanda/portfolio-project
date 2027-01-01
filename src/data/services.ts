@@ -10,9 +10,9 @@ export const SERVICES: Service[] = [
       "Business websites built around a clear purpose, a maintainable codebase, and the way real customers make decisions.",
     description:
       "Shine Akhanda builds custom business websites with modern frontend technology, practical content structure, and a strong performance and accessibility baseline.",
-    seoTitle: "Website Development Services in Bangladesh — Shine Akhanda",
+    seoTitle: "Web Developer in Mymensingh, Bangladesh — Shine Akhanda",
     seoDescription:
-      "Custom website development in Mymensingh and Bangladesh. Shine Akhanda builds fast, accessible business websites that support real growth.",
+      "Hire a web developer in Mymensingh, Bangladesh. Shine Akhanda builds fast, accessible business websites — 63+ projects for 21 companies.",
     intro: [
       "A business website has to do more than look current. It needs to explain what the company offers, reduce uncertainty for a potential customer, and make the next step obvious. I start with those decisions before choosing components or writing a line of code.",
       "The result is a custom website built with a clear content structure, responsive layouts, semantic HTML, and a codebase that can be maintained after launch. Whether the project is a first professional presence or a replacement for an outdated site, the work is shaped around the business objective rather than a template.",
@@ -52,6 +52,11 @@ export const SERVICES: Service[] = [
       "Companies that need a stronger performance and SEO foundation",
     ],
     faqs: [
+      {
+        question: "Are you a web developer based in Mymensingh?",
+        answer:
+          "Yes. Shine Akhanda is a web developer based in Mymensingh, Bangladesh, and founder of Cave Technologies, with 63+ client projects delivered for 21 companies. Projects are also handled remotely for clients elsewhere in Bangladesh and abroad.",
+      },
       {
         question: "How much does a business website cost?",
         answer:

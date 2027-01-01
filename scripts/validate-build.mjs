@@ -175,6 +175,22 @@ const robots = await readFile(path.join(root, "robots.txt"), "utf8");
 if (!robots.includes("Sitemap: https://shineakhanda.dev/sitemap.xml")) {
   errors.push("robots.txt is missing the sitemap reference");
 }
+if (!robots.includes("User-agent: Googlebot")) {
+  errors.push("robots.txt is missing the Googlebot group (Brave Search follows it)");
+}
+if (!robots.includes("User-agent: Bravebot")) {
+  errors.push("robots.txt is missing the Bravebot group");
+}
+if (!fileSet.has("BingSiteAuth.xml")) {
+  errors.push("BingSiteAuth.xml is missing from the build output");
+}
+for (const route of ["/about", "/bn"]) {
+  const file = path.join(root, route.slice(1), "index.html");
+  const html = await readFile(file, "utf8").catch(() => "");
+  if (!html.includes('<meta property="og:type" content="profile"')) {
+    errors.push(`${route}: expected og:type "profile"`);
+  }
+}
 
 const redirects = await readFile(path.join(root, "_redirects"), "utf8");
 const redirectLines = redirects.split("\n").filter(Boolean);

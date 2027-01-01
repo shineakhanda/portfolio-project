@@ -69,8 +69,12 @@ function renderSitemap(siteUrl, entries, imageMap) {
       <image:caption>${escapeXml(image.caption)}</image:caption>
     </image:image>`
         : "";
+      const alternates =
+        entry.path === "/" || entry.path === "/bn"
+          ? `\n    <xhtml:link rel="alternate" hreflang="en-BD" href="${escapeXml(absolute(siteUrl, "/"))}"/>\n    <xhtml:link rel="alternate" hreflang="bn-BD" href="${escapeXml(absolute(siteUrl, "/bn"))}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(absolute(siteUrl, "/"))}"/>`
+          : "";
       return `  <url>
-    <loc>${escapeXml(absolute(siteUrl, entry.path))}</loc>${lastmod}${imageXml}
+    <loc>${escapeXml(absolute(siteUrl, entry.path))}</loc>${alternates}${lastmod}${imageXml}
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority.toFixed(1)}</priority>
   </url>`;
@@ -79,6 +83,7 @@ function renderSitemap(siteUrl, entries, imageMap) {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
 </urlset>
@@ -109,6 +114,11 @@ User-agent: Googlebot
 Allow: /
 
 User-agent: Bingbot
+Allow: /
+
+# Brave Search follows Googlebot's crawl permissions and does not advertise a
+# differentiated user agent; this group documents that Brave is welcome too.
+User-agent: Bravebot
 Allow: /
 
 User-agent: GPTBot

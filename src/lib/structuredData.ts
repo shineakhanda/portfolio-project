@@ -40,7 +40,13 @@ const person: JsonLd = {
   address: {
     "@type": "PostalAddress",
     addressLocality: SITE.location.city,
+    addressRegion: "Mymensingh Division",
     addressCountry: "BD",
+  },
+  homeLocation: {
+    "@type": "City",
+    name: "Mymensingh",
+    containedInPlace: { "@type": "Country", name: "Bangladesh" },
   },
   contactPoint: {
     "@type": "ContactPoint",
@@ -76,13 +82,29 @@ const person: JsonLd = {
 };
 
 const organisation: JsonLd = {
-  "@type": "Organization",
+  "@type": ["Organization", "ProfessionalService"],
   "@id": ORGANISATION_ID,
   name: SITE.company.name,
   description: SITE.company.description,
   founder: { "@id": PERSON_ID },
   url: `${SITE.url}/about#cave-technologies`,
   email: SITE.email.display,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: SITE.location.city,
+    addressRegion: "Mymensingh Division",
+    addressCountry: "BD",
+  },
+  location: {
+    "@type": "Place",
+    name: SITE.location.display,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: SITE.location.city,
+      addressRegion: "Mymensingh Division",
+      addressCountry: "BD",
+    },
+  },
   areaServed: [
     { "@type": "City", name: "Mymensingh" },
     { "@type": "Country", name: "Bangladesh" },
@@ -103,7 +125,7 @@ const website: JsonLd = {
   url: SITE.url,
   name: `${SITE.name} — Web Developer & Digital Marketing Expert`,
   description: SITE.description,
-  inLanguage: "en-BD",
+  inLanguage: ["en-BD", "bn-BD"],
   publisher: { "@id": PERSON_ID },
   copyrightHolder: { "@id": PERSON_ID },
   potentialAction: {

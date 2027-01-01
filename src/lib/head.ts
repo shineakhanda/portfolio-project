@@ -34,6 +34,8 @@ export function buildManagedHeadTags(seo: PageSeo): ManagedHeadTag[] {
     { kind: "meta", attributes: { name: "description", content: seo.description } },
     { kind: "meta", attributes: { name: "robots", content: robots } },
     { kind: "meta", attributes: { name: "author", content: SITE.name } },
+    { kind: "meta", attributes: { name: "geo.region", content: "BD" } },
+    { kind: "meta", attributes: { name: "geo.placename", content: SITE.location.display } },
     { kind: "link", attributes: { rel: "canonical", href: canonical } },
     { kind: "meta", attributes: { property: "og:site_name", content: SITE.name } },
     { kind: "meta", attributes: { property: "og:locale", content: seo.lang === "bn-BD" ? "bn_BD" : "en_BD" } },
@@ -41,7 +43,7 @@ export function buildManagedHeadTags(seo: PageSeo): ManagedHeadTag[] {
       kind: "meta",
       attributes: { property: "og:locale:alternate", content: seo.lang === "bn-BD" ? "en_BD" : "bn_BD" },
     },
-    { kind: "meta", attributes: { property: "og:type", content: seo.type === "article" ? "article" : "website" } },
+    { kind: "meta", attributes: { property: "og:type", content: seo.type ?? "website" } },
     { kind: "meta", attributes: { property: "og:title", content: seo.title } },
     { kind: "meta", attributes: { property: "og:description", content: seo.description } },
     { kind: "meta", attributes: { property: "og:url", content: canonical } },
@@ -55,6 +57,30 @@ export function buildManagedHeadTags(seo: PageSeo): ManagedHeadTag[] {
     { kind: "meta", attributes: { name: "twitter:image", content: image } },
     { kind: "meta", attributes: { name: "twitter:image:alt", content: imageAlt } },
   ];
+
+  const imageType = image.endsWith(".jpg") || image.endsWith(".jpeg")
+    ? "image/jpeg"
+    : image.endsWith(".png")
+      ? "image/png"
+      : image.endsWith(".webp")
+        ? "image/webp"
+        : undefined;
+  if (imageType) {
+    tags.push({ kind: "meta", attributes: { property: "og:image:type", content: imageType } });
+  }
+  if (image.endsWith(SITE.defaultImage)) {
+    tags.push(
+      { kind: "meta", attributes: { property: "og:image:width", content: "1200" } },
+      { kind: "meta", attributes: { property: "og:image:height", content: "630" } },
+    );
+  }
+
+  if (seo.type === "profile") {
+    tags.push(
+      { kind: "meta", attributes: { property: "profile:first_name", content: "Shine" } },
+      { kind: "meta", attributes: { property: "profile:last_name", content: "Akhanda" } },
+    );
+  }
 
   if (seo.keywords?.length) {
     tags.push({ kind: "meta", attributes: { name: "keywords", content: seo.keywords.join(", ") } });

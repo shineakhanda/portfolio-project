@@ -242,6 +242,41 @@ if (!contactHtml.includes("https://x.com/shine1920e")) {
   errors.push("Contact page is missing the X profile");
 }
 
+
+// AI-dedicated machine-readable layer guards.
+for (const file of [
+  "ai-index.json",
+  "profile.json",
+  "services.json",
+  "projects.json",
+  "faq.json",
+  ".well-known/ai-catalog.json",
+  ".well-known/agent-card.json",
+  ".well-known/mcp/server-card.json",
+  ".well-known/api-catalog",
+]) {
+  if (!fileSet.has(file)) {
+    errors.push(`AI machine-readable file missing from build: ${file}`);
+    continue;
+  }
+  try {
+    JSON.parse(await readFile(path.join(root, file), "utf8"));
+  } catch (error) {
+    errors.push(`AI machine-readable file is invalid JSON: ${file} (${String(error)})`);
+  }
+}
+const aiProfile = await readFile(path.join(root, "profile.json"), "utf8").catch(() => "");
+if (!aiProfile.includes("Mymensingh")) errors.push("profile.json is missing Mymensingh");
+if (!aiProfile.includes("শাইন আখন্দ")) errors.push("profile.json is missing the Bangla name");
+const aiFaq = await readFile(path.join(root, "faq.json"), "utf8").catch(() => "");
+if (!aiFaq.includes("ময়মনসিংহ")) errors.push("faq.json is missing Bangla FAQs");
+if (!robots.includes("Content-Signal: ai-train=yes, search=yes, ai-input=yes")) {
+  errors.push("robots.txt is missing the Content-Signal line");
+}
+if (!robots.includes("Agentmap: https://ai.shineakhanda.dev/.well-known/ai-catalog.json")) {
+  errors.push("robots.txt is missing the Agentmap line");
+}
+
 console.log(`HTML pages: ${htmlFiles.length}`);
 console.log(`Sitemap URLs: ${sitemapUrls.length}`);
 console.log(`Internal route links checked: ${internalLinks.size}`);

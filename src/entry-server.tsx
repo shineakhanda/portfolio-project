@@ -3,7 +3,8 @@ import { StaticRouter } from "react-router-dom";
 import { App } from "@/App";
 import { PROJECTS } from "@/data/projects";
 import { SERVICES } from "@/data/services";
-import { SITE } from "@/data/site";
+import { ACHIEVEMENTS, EXPERTISE, SITE, SOCIAL_LINKS } from "@/data/site";
+import { BN_FAQS, BN_PAGE, BN_SERVICES } from "@/data/bangla";
 import { getAllPosts } from "@/lib/blogMeta";
 import { renderManagedHeadHtml } from "@/lib/head";
 import { preloadAllPages } from "@/lib/pageRegistry";
@@ -75,5 +76,56 @@ export function getEntityData() {
       summary: service.summary,
     })),
     posts: getRssItems(),
+    // Full machine-readable entity data for the AI-dedicated host.
+    // Same facts as the human site, generated from the same source data.
+    ai: {
+      profile: {
+        name: SITE.name,
+        nameBn: SITE.nameBn,
+        title: SITE.title,
+        tagline: SITE.tagline,
+        description: SITE.description,
+        url: SITE.url,
+        location: SITE.location,
+        email: SITE.email.display,
+        phone: SITE.phone.e164,
+        company: SITE.company,
+        languages: SITE.languages,
+        achievements: ACHIEVEMENTS,
+        expertise: EXPERTISE.map(({ title, body, href }) => ({ title, body, href })),
+        profiles: SOCIAL_LINKS.map(({ label, href }) => ({ label, href })),
+        bangla: { title: BN_PAGE.title, description: BN_PAGE.description, url: `${SITE.url}/bn` },
+      },
+      services: SERVICES.map((service) => ({
+        slug: service.slug,
+        title: service.title,
+        summary: service.summary,
+        description: service.description,
+        url: `${SITE.url}/services/${service.slug}`,
+        deliverables: service.deliverables,
+        technologies: service.technologies,
+        idealFor: service.idealFor,
+        faqs: service.faqs,
+      })),
+      banglaServices: BN_SERVICES,
+      projects: PROJECTS.map((project) => ({
+        slug: project.slug,
+        title: project.title,
+        category: project.category,
+        projectType: project.projectType,
+        summary: project.summary,
+        description: project.description,
+        stack: project.stack,
+        highlights: project.highlights,
+        externalUrl: project.externalUrl,
+        url: `${SITE.url}/projects/${project.slug}`,
+      })),
+      faqs: {
+        en: SERVICES.flatMap((service) =>
+          service.faqs.map((faq) => ({ ...faq, service: service.slug })),
+        ),
+        bn: BN_FAQS,
+      },
+    },
   };
 }

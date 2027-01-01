@@ -11,3 +11,10 @@ run_worker_first = true
 
 [observability]
 enabled = true
+
+# AI-dedicated machine-readable host (same Worker; host-based routing in
+# worker/index.ts). Deploying creates/attaches this custom domain + DNS.
+# Apex/www custom domains already exist in Cloudflare and are untouched.
+[[routes]]
+pattern = "ai.shineakhanda.dev"
+custom_domain = true

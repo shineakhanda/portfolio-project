@@ -21,7 +21,8 @@
     "audit": "node scripts/audit.mjs",
     "validate": "node scripts/validate-build.mjs",
     "test:api": "node --experimental-strip-types scripts/test-hono.mjs",
-    "test": "npm run typecheck"
+    "test": "npm run typecheck",
+    "test:ai": "node --experimental-strip-types scripts/test-ai-worker.mjs"
   },
   "repository": {
     "type": "git",

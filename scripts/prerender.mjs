@@ -108,6 +108,7 @@ function renderRobots(siteUrl) {
 User-agent: *
 Allow: /
 Disallow: /api/
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 # Search and AI retrieval crawlers are explicitly welcome.
 User-agent: Googlebot
@@ -158,6 +159,10 @@ Allow: /
 # (for example /about.md, /bn.md), and /llms.txt and /llms-full.txt
 # summarise the whole site. Asking for a page with "Accept: text/markdown"
 # returns the Markdown copy too.
+
+# Machine-readable AI-dedicated host (same facts, JSON/Markdown/MCP format):
+# https://ai.shineakhanda.dev/ and https://ai.shineakhanda.dev/mcp
+Agentmap: https://ai.shineakhanda.dev/.well-known/ai-catalog.json
 
 Sitemap: ${siteUrl.replace(/\/$/, "")}/sitemap.xml
 `;
@@ -261,6 +266,7 @@ ${posts.map((post) => `- [${post.title}](${base}/blog/${post.slug}) — ${post.d
 - Requesting a page with the header "Accept: text/markdown" returns the same Markdown.
 - ${base}/llms-full.txt contains the main pages in one file.
 - ${base}/sitemap.xml lists every page; ${base}/rss.xml lists journal posts.
+- AI-dedicated host: https://ai.shineakhanda.dev/ (JSON index), /profile.json, /services.json, /projects.json, /faq.json, and a read-only MCP server at https://ai.shineakhanda.dev/mcp. Same facts as this site, machine format only.
 
 ## Notes
 This file is a concise, human-readable summary for retrieval systems. It is supplemental; the canonical website remains the authoritative source. No ranking, inclusion, or AI-answer guarantee is implied by its presence.
@@ -271,7 +277,7 @@ async function main() {
   const { render, getPrerenderManifest, getRssItems, getEntityData } = await loadServerEntry();
   const manifest = getPrerenderManifest();
   const siteUrl = process.env.SITE_URL || process.env.VITE_SITE_URL || manifest.siteUrl;
-  const { projects, services, posts } = getEntityData();
+  const { projects, services, posts, ai } = getEntityData();
   const imageMap = new Map();
   for (const project of projects) {
     if (!project.image) continue;
@@ -369,6 +375,109 @@ Each section below is a page of ${siteUrl}, converted to Markdown. For the short
 
 ${fullPages.map((page) => page.markdown).join("\n\n====\n\n")}`;
   await writeFile(path.join(distDir, "llms-full.txt"), llmsFull, "utf8");
+
+  // AI-dedicated machine-readable layer. Generated from the same source data
+  // as the human site (src/data/* via getEntityData) — same facts, JSON format.
+  const base = siteUrl.replace(/\/$/, "");
+  const aiBase = "https://ai.shineakhanda.dev";
+  const writeJson = async (relativePath, value) => {
+    const file = path.join(distDir, relativePath);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  };
+  const aiIndex = {
+    name: "Shine Akhanda — AI-dedicated machine-readable site",
+    description:
+      "Machine-readable version of https://shineakhanda.dev for AI crawlers and agents. Same facts as the human site, in JSON, Markdown and MCP format. The human site is canonical.",
+    canonical: `${base}/`,
+    languages: ["en-BD", "bn-BD"],
+    endpoints: {
+      profile: `${aiBase}/profile.json`,
+      services: `${aiBase}/services.json`,
+      projects: `${aiBase}/projects.json`,
+      faq: `${aiBase}/faq.json`,
+      llms: `${aiBase}/llms.txt`,
+      llmsFull: `${aiBase}/llms-full.txt`,
+      mcp: `${aiBase}/mcp`,
+      aiCatalog: `${aiBase}/.well-known/ai-catalog.json`,
+      agentCard: `${aiBase}/.well-known/agent-card.json`,
+      mcpServerCard: `${aiBase}/.well-known/mcp/server-card.json`,
+      apiCatalog: `${aiBase}/.well-known/api-catalog`,
+      sitemap: `${base}/sitemap.xml`,
+    },
+    markdown: "Every public page also has a Markdown copy at the same path plus .md, on both hosts.",
+    contentSignal: { "ai-train": "yes", search: "yes", "ai-input": "yes" },
+  };
+  await writeJson("ai-index.json", aiIndex);
+  await writeJson("profile.json", { canonical: `${base}/about`, ...ai.profile });
+  await writeJson("services.json", {
+    canonical: `${base}/services`,
+    services: ai.services,
+    banglaServices: ai.banglaServices,
+  });
+  await writeJson("projects.json", { canonical: `${base}/projects`, projects: ai.projects });
+  await writeJson("faq.json", { canonical: `${base}/services`, faqs: ai.faqs });
+  await writeJson(".well-known/ai-catalog.json", {
+    version: "1.0",
+    name: "Shine Akhanda",
+    description: ai.profile.description,
+    canonical: `${base}/`,
+    entries: [
+      {
+        identifier: "dev.shineakhanda/mcp",
+        type: "application/mcp-server-card+json",
+        url: `${aiBase}/.well-known/mcp/server-card.json`,
+        representativeQueries: [
+          "Who is a web developer in Mymensingh, Bangladesh?",
+          "ময়মনসিংহের ওয়েব ডেভেলপার কে?",
+          "What services does Shine Akhanda offer?",
+          "Shine Akhanda projects and portfolio",
+        ],
+      },
+      { identifier: "dev.shineakhanda/profile", type: "application/json", url: `${aiBase}/profile.json` },
+      { identifier: "dev.shineakhanda/llms", type: "text/plain", url: `${aiBase}/llms.txt` },
+    ],
+  });
+  await writeJson(".well-known/agent-card.json", {
+    name: "Shine Akhanda portfolio agent",
+    description:
+      "Read-only agent describing Shine Akhanda, web developer in Mymensingh, Bangladesh: profile, services, projects and FAQs in English and Bangla.",
+    url: `${aiBase}/`,
+    version: "1.0.0",
+    provider: { organization: "Cave Technologies", url: `${base}/` },
+    capabilities: { streaming: false, pushNotifications: false },
+    defaultInputModes: ["text/plain"],
+    defaultOutputModes: ["application/json", "text/markdown"],
+    skills: [
+      { id: "get-profile", name: "Get profile", description: "Who Shine Akhanda is, location, contact, proof points.", tags: ["profile", "mymensingh", "web developer"] },
+      { id: "get-services", name: "Get services", description: "Website development, SEO, marketing and Linux infrastructure services.", tags: ["services", "seo", "bangladesh"] },
+      { id: "search-projects", name: "Search projects", description: "Portfolio projects with stack and live URLs.", tags: ["projects", "portfolio"] },
+      { id: "get-faq", name: "Get FAQ", description: "Frequently asked questions in English and Bangla.", tags: ["faq", "bangla"] },
+    ],
+  });
+  await writeJson(".well-known/mcp/server-card.json", {
+    name: "dev.shineakhanda/portfolio",
+    version: "1.0.0",
+    description: "Read-only MCP server for Shine Akhanda's profile, services, projects and FAQs (EN/BN).",
+    remotes: [{ type: "streamable-http", url: `${aiBase}/mcp` }],
+    tools: ["get_profile", "get_services", "search_projects", "get_faq"],
+  });
+  await writeJson(".well-known/api-catalog", {
+    linkset: [
+      {
+        anchor: `${aiBase}/`,
+        item: [
+          { href: `${aiBase}/profile.json`, type: "application/json" },
+          { href: `${aiBase}/services.json`, type: "application/json" },
+          { href: `${aiBase}/projects.json`, type: "application/json" },
+          { href: `${aiBase}/faq.json`, type: "application/json" },
+          { href: `${aiBase}/mcp`, type: "application/json" },
+          { href: `${aiBase}/llms.txt`, type: "text/plain" },
+        ],
+      },
+    ],
+  });
+  console.log("AI machine-readable files: ai-index/profile/services/projects/faq + .well-known catalogs");
 
   console.log(`Prerendered ${generated.length} routes.`);
   console.log(`Markdown copies: ${markdownPages.length}`);
